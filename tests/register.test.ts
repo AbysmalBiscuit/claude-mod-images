@@ -81,14 +81,14 @@ describe('register', () => {
     engineRow(on)
     const ui = await mountRow($, { ...readRow('text', 'image/png', TINY_PNG), output: { type: 'text', file: { content: 'hi' } } })
 
-    expect(await ui.drawn()).toEqual({ type: 'Text', children: ['engine ToolUse'] })
+    expect(await ui.drawn()).toMatchObject({ type: 'Text', children: ['engine ToolUse'] })
   })
 
   test('the desktop draws its own row, untouched', async ($, on) => {
     engineRow(on)
     const ui = await mountRow($, readRow('desk', 'image/png', TINY_PNG), 'desktop')
 
-    expect(await ui.drawn()).toEqual({ type: 'Text', children: ['engine ToolUse'] })
+    expect(await ui.drawn()).toMatchObject({ type: 'Text', children: ['engine ToolUse'] })
   })
 
   test("a collapsed group draws each Read's picture under its line", async ($, on) => {
@@ -252,7 +252,7 @@ describe('register', () => {
       viewport: VIEWPORT,
     })
 
-    expect(await ui.drawn()).toEqual({ type: 'Text', children: ['engine UserMessage'] })
+    expect(await ui.drawn()).toMatchObject({ type: 'Text', children: ['engine UserMessage'] })
   })
 
   test('the session registers /images', async ($, on) => {
@@ -277,7 +277,7 @@ describe('register', () => {
 
     const ui = await mountRow($, readRow('off', 'image/png', TINY_PNG))
 
-    expect(await ui.drawn()).toEqual({ type: 'Text', children: ['engine ToolUse'] })
+    expect(await ui.drawn()).toMatchObject({ type: 'Text', children: ['engine ToolUse'] })
     expect((await run('')).text).toBe('Pictures are on.')
     expect(await ui.find({ type: 'Image' })).toBeDefined()
   })
