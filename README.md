@@ -7,6 +7,9 @@ A Claude Mod that draws pictures right in the terminal transcript:
 - **MCP tools.** Image blocks in an MCP tool's result (browser screenshots,
   charts) show under its row.
 - **Pastes.** Images you paste or drag into a prompt show under that prompt.
+- **Mermaid.** A `mermaid` code block in Claude's reply draws as its
+  diagram. Click `▸ mermaid source` under the diagram to show the source for
+  copying; click it again to hide the source.
 
 In a collapsed group (`Read 3 files`, `Called shots`), the pictures sit side
 by side under the line.
@@ -76,9 +79,26 @@ of boxes.
 WSL and Windows keep separate `~/.claude` directories, so install the plugin
 and set these variables in each one that runs `claude`.
 
+## Mermaid diagrams
+
+The mod draws a reply's `mermaid` code blocks with the
+[mermaid CLI](https://github.com/mermaid-js/mermaid-cli), `mmdc`, which
+must be on `PATH`:
+
+```sh
+bun add -g @mermaid-js/mermaid-cli
+```
+
+Each diagram draws once per session, in the dark theme on a transparent
+background. While `mmdc` runs, and when it fails, the block shows its source
+with a dim line under it that says why. A block still streaming, or quoted
+inside another code block, stays as text.
+
 ## Use
 
 - **Click a picture's caption** to hide it; click it again to show it.
+- **Click `▸ mermaid source`** under a diagram to show its source; click it
+  again to hide the source.
 - **`/images off`** stops every picture for the session, **`/images on`**
   brings them back, and a bare **`/images`** flips between the two. It is the
   way to hide pictures on the main screen, where clicks don't reach them,

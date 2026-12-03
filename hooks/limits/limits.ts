@@ -21,6 +21,17 @@ export const MAX_IMAGE_CELLS = 255
 export const INDENT_COLUMNS = 5
 
 /**
+ * The cells a reply's text sits in from the transcript's left edge, past its
+ * bullet.
+ */
+export const REPLY_INDENT_COLUMNS = 2
+
+/**
+ * The most characters a Markdown or Code element holds.
+ */
+export const MAX_ELEMENT_CHARACTERS = 10_000
+
+/**
  * A terminal cell's width over its height. The viewport reports cells, never
  * pixels, so this is the common monospace ratio.
  */

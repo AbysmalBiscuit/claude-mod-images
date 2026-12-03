@@ -1,5 +1,5 @@
 {
-  "description": "The pictures of Read and MCP calls under their rows and a collapsed group's line, and of pasted images under their prompt, on the terminal; pressing a picture's caption toggles it",
+  "description": "The pictures of Read and MCP calls under their rows and a collapsed group's line, of pasted images under their prompt, and of a reply's mermaid code blocks in their place, on the terminal; pressing a caption toggles a picture or a diagram's source",
   "modules": [
     "./register.tsx"
   ]

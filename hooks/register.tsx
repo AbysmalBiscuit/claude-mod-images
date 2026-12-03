@@ -10,15 +10,24 @@ import {
 
 import { drawableOf, type Drawable } from './drawable-of'
 import { IMAGES_COMMAND, isOffAfter } from './images-command'
-import { MAX_HELD_PICTURES, MAX_SOURCE_BYTES } from './limits'
+import { MAX_ELEMENT_CHARACTERS, MAX_HELD_PICTURES, MAX_SOURCE_BYTES, REPLY_INDENT_COLUMNS } from './limits'
+import { type MermaidPng, mermaidPng } from './mermaid-png'
+import { type Segment, segmentsOf } from './mermaid-segments'
 import { maxRowsOf } from './max-rows-of'
 import { PASTED_IMAGE_MARKER, pastedPicturesOf } from './pasted-pictures-of'
 import { type Picture, picturesOf } from './pictures-of'
 import { picturesView, type Shown } from './pictures-view'
+import { type Part, replyView } from './reply-view'
 import { roomOf } from './room-of'
 
 const IS_HIDDEN = { plugin: 'images', key: 'isHidden' } as const
 const IS_OFF = { plugin: 'images', key: 'isOff' } as const
+const IS_SOURCE_SHOWN = { plugin: 'images', key: 'isSourceShown' } as const
+
+/**
+ * A diagram mmdc draws once per source: its PNG once drawn.
+ */
+type Rendering = { png?: MermaidPng }
 
 /**
  * What every drawing of pictures shares for the module's life: the decoded
@@ -27,6 +36,7 @@ const IS_OFF = { plugin: 'images', key: 'isOff' } as const
 type Held = {
   drawables: Map<string, Drawable>
   pasted: Map<string, Picture[]>
+  renderings: Map<string, Rendering>
   maxRows: number
 }
 
@@ -114,11 +124,92 @@ async function withPictures(
   )
 }
 
+// The diagram's PNG once mmdc has drawn it; until then undefined, with mmdc
+// started once and the replies drawn again when it lands.
+function pngOf($: EngineInterface, renderings: Map<string, Rendering>, source: string) {
+  const known = renderings.get(source)
+
+  if (known) {
+    renderings.delete(source)
+    renderings.set(source, known)
+
+    return known.png
+  }
+
+  const rendering: Rendering = {}
+
+  renderings.set(source, rendering)
+
+  if (renderings.size > MAX_HELD_PICTURES) {
+    renderings.delete(renderings.keys().next().value!)
+  }
+
+  void mermaidPng($, source).then(png => {
+    rendering.png = png
+    $.ui.invalidate('ui.render')
+  })
+
+  return undefined
+}
+
+const fitsElements = (segment: Segment) =>
+  (segment.kind === 'markdown' ? segment.text : segment.source).length <= MAX_ELEMENT_CHARACTERS
+
+// The engine's drawing of the whole reply stands when it has no diagram,
+// `/images off` holds, or a piece is too long for one element.
+async function withDiagrams(
+  $: EngineInterface,
+  e: RenderInput<'AssistantMessage', 'terminal'>,
+  next: (e: RenderInput<'AssistantMessage', 'terminal'>) => Promise<RenderElement>,
+  held: Held,
+): Promise<RenderElement> {
+  const segments = segmentsOf(e.props.text)
+  const sources = segments.flatMap(segment => (segment.kind === 'mermaid' ? [segment.source] : []))
+
+  if (sources.length === 0 || !segments.every(fitsElements) || (await read($, IS_OFF))) {
+    return next(e)
+  }
+
+  const [first, ...rest] = segments
+  const head = await next({ ...e, props: { ...e.props, text: first?.kind === 'markdown' ? first.text : 'mermaid diagram' } })
+  const maxBytes = Math.floor(MAX_SOURCE_BYTES / sources.length)
+  let place = 0
+
+  const parts = await Promise.all(
+    (first?.kind === 'markdown' ? rest : segments).map(async (segment): Promise<Part> => {
+      if (segment.kind === 'markdown') {
+        return segment
+      }
+
+      const id = `${e.requestId}#mermaid${place++}`
+      const png = pngOf($, held.renderings, segment.source)
+      const drawable =
+        png && 'base64' in png
+          ? drawableFor(held.drawables, { id, base64: png.base64, mediaType: 'image/png', name: 'mermaid' }, maxBytes)
+          : png
+
+      return {
+        kind: 'mermaid',
+        diagram: {
+          id,
+          source: segment.source,
+          drawable,
+          isSourceShown: (await read($, { ...IS_SOURCE_SHOWN, id })) ?? false,
+          onToggle: () => void update($, { ...IS_SOURCE_SHOWN, id }, isShown => !isShown),
+        },
+      }
+    }),
+  )
+
+  return replyView($.ui.resolve(e), head, parts, roomOf(e.viewport, held.maxRows, REPLY_INDENT_COLUMNS))
+}
+
 /**
  * Registers the pictures on the terminal: under a Read or MCP row that
  * returned images, under a collapsed group's line for each such call, and
- * under a prompt for each image pasted into it. Pressing a caption toggles
- * its picture, and `/images` stops and starts them all for the session.
+ * under a prompt for each image pasted into it, and a reply's mermaid fences
+ * as diagrams. Pressing a caption toggles a picture or a diagram's source, and
+ * `/images` stops and starts them all for the session.
  *
  * An expanded group draws its calls as `ToolUse` rows, so each picture draws
  * once whichever way its call is shown.
@@ -129,7 +220,12 @@ async function withPictures(
 export function register(on: On, options: PluginOptions) {
   // A row draws many times (running, done, each scroll); decode it once per
   // share, the tree's source bytes split evenly across its pictures.
-  const held: Held = { drawables: new Map(), pasted: new Map(), maxRows: maxRowsOf(options.maxRows) }
+  const held: Held = {
+    drawables: new Map(),
+    pasted: new Map(),
+    renderings: new Map(),
+    maxRows: maxRowsOf(options.maxRows),
+  }
 
   on('session.start', async ($, e, next) => {
     await $.command.register(IMAGES_COMMAND)
@@ -158,6 +254,8 @@ export function register(on: On, options: PluginOptions) {
     { component: 'ToolGroup', surface: 'terminal', props: { isExpanded: false } },
     async ($, e, next) => withPictures($, e, await next(e), e.props.calls.flatMap(picturesOf), held),
   )
+
+  on('ui.render', { component: 'AssistantMessage', surface: 'terminal' }, ($, e, next) => withDiagrams($, e, next, held))
 
   on(
     'ui.render',

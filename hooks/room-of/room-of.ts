@@ -10,9 +10,10 @@ import { INDENT_COLUMNS, UNMEASURED_COLUMNS, UNMEASURED_ROWS } from '../limits'
  *
  * @param viewport the terminal's size, from `e.viewport`
  * @param maxRows the `maxRows` option
+ * @param indent the cells left of the picture
  * @returns the room, never under 1 row
  */
-export const roomOf = (viewport: RenderViewport | undefined, maxRows: number): Cells => ({
-  columns: (viewport?.columns ?? UNMEASURED_COLUMNS) - INDENT_COLUMNS,
+export const roomOf = (viewport: RenderViewport | undefined, maxRows: number, indent = INDENT_COLUMNS): Cells => ({
+  columns: (viewport?.columns ?? UNMEASURED_COLUMNS) - indent,
   rows: Math.max(1, Math.min(maxRows, Math.floor((viewport?.rows ?? UNMEASURED_ROWS) / 2)) - 1),
 })
