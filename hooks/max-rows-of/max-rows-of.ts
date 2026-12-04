@@ -11,7 +11,9 @@ import { MAX_IMAGE_CELLS } from '../limits'
  */
 export const maxRowsOf = (value: unknown): number => {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 2 || value > MAX_IMAGE_CELLS + 1) {
-    throw new RangeError(`images: maxRows must be a whole number from 2 to ${MAX_IMAGE_CELLS + 1}; it is ${JSON.stringify(value)}`)
+    throw new RangeError(
+      `images: maxRows must be a whole number from 2 to ${MAX_IMAGE_CELLS + 1}; it is ${JSON.stringify(value)}`,
+    )
   }
 
   return value

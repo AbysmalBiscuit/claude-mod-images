@@ -58,7 +58,7 @@ const mcpPicturesOf = (id: string, tool: string, output: unknown): Picture[] => 
     return []
   }
 
-  const images = output.filter(block => isRecord(block) && block.type === 'image')
+  const images = output.filter((block) => isRecord(block) && block.type === 'image')
   const name = tool.slice(tool.lastIndexOf('__') + 2)
 
   return images.flatMap(

@@ -9,9 +9,7 @@ import omggif from '../vendor/omggif.js'
 /**
  * A picture ready for an Image, its size in pixels; or why it cannot be.
  */
-export type Drawable =
-  | { source: ImageSource; width: number; height: number }
-  | { reason: string }
+export type Drawable = { source: ImageSource; width: number; height: number } | { reason: string }
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 

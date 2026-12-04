@@ -27,7 +27,13 @@ export async function mermaidPng($: EngineInterface, source: string): Promise<Me
       return { base64 }
     }
 
-    return { reason: stderr.split('\n').find(line => line.trim())?.trim() ?? 'mmdc drew nothing' }
+    return {
+      reason:
+        stderr
+          .split('\n')
+          .find((line) => line.trim())
+          ?.trim() ?? 'mmdc drew nothing',
+    }
   } catch (error) {
     return { reason: `mmdc did not run: ${error instanceof Error ? error.message : String(error)}` }
   }

@@ -64,7 +64,7 @@ export const replyView = (ui: Ui, head: RenderElement, parts: ReadonlyArray<Part
   return (
     <Box flexDirection="column">
       {head}
-      {parts.map(part => (
+      {parts.map((part) => (
         <Box paddingLeft={REPLY_INDENT_COLUMNS} marginTop={1}>
           {part.kind === 'markdown' ? <Markdown text={part.text} /> : diagramView(ui, part.diagram, room)}
         </Box>

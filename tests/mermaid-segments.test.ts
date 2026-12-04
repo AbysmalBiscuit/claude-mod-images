@@ -23,9 +23,7 @@ describe('mermaid-segments', () => {
 
   test('tilde fences, a longer fence and any case of the language name count', () => {
     expect(segmentsOf('~~~Mermaid\ngraph LR\n~~~')).toEqual([{ kind: 'mermaid', source: 'graph LR' }])
-    expect(segmentsOf('````mermaid\ngraph LR\n```\n````')).toEqual([
-      { kind: 'mermaid', source: 'graph LR\n```' },
-    ])
+    expect(segmentsOf('````mermaid\ngraph LR\n```\n````')).toEqual([{ kind: 'mermaid', source: 'graph LR\n```' }])
   })
 
   test('a mermaid fence still open is markdown, as a reply streams it', () => {

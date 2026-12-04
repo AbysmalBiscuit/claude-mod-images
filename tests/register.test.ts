@@ -7,11 +7,7 @@ tier('user')
 
 const PRESENTATION = { isFullscreen: true, columns: 100 }
 
-const mountRow = (
-  $: Engine,
-  props: ReturnType<typeof readRow>,
-  surface: 'terminal' | 'desktop' = 'terminal',
-) =>
+const mountRow = ($: Engine, props: ReturnType<typeof readRow>, surface: 'terminal' | 'desktop' = 'terminal') =>
   $.ui.mount({
     plugin: 'images',
     surface,
@@ -79,7 +75,10 @@ describe('register', () => {
 
   test('a Read of text draws the row alone', async ($, on) => {
     engineRow(on)
-    const ui = await mountRow($, { ...readRow('text', 'image/png', TINY_PNG), output: { type: 'text', file: { content: 'hi' } } })
+    const ui = await mountRow($, {
+      ...readRow('text', 'image/png', TINY_PNG),
+      output: { type: 'text', file: { content: 'hi' } },
+    })
 
     expect(await ui.drawn()).toMatchObject({ type: 'Text', children: ['engine ToolUse'] })
   })
@@ -107,7 +106,7 @@ describe('register', () => {
       viewport: VIEWPORT,
     })
 
-    expect((await ui.findAll({ type: 'Image' })).map(image => image.props.alt)).toEqual([
+    expect((await ui.findAll({ type: 'Image' })).map((image) => image.props.alt)).toEqual([
       'one.img · 16×12',
       'three.img · 16×12',
     ])
@@ -115,7 +114,7 @@ describe('register', () => {
 
   test("a group's pictures share one drawing's 2 MiB of source", async ($, on) => {
     engineRow(on)
-    const calls = ['one', 'two', 'three'].map(id => readRow(id, 'image/jpeg', MEDIUM_JPEG))
+    const calls = ['one', 'two', 'three'].map((id) => readRow(id, 'image/jpeg', MEDIUM_JPEG))
 
     const ui = await $.ui.mount({
       plugin: 'images',
@@ -126,7 +125,7 @@ describe('register', () => {
     })
 
     const bytes = (await ui.findAll({ type: 'Image' })).map(
-      image => Uint8Array.fromBase64((image.props.source as { rgba: string }).rgba).length,
+      (image) => Uint8Array.fromBase64((image.props.source as { rgba: string }).rgba).length,
     )
 
     expect(bytes).toHaveLength(3)
@@ -175,7 +174,7 @@ describe('register', () => {
       output: [{ type: 'text', text: 'two shots' }, image, image],
     })
 
-    expect((await ui.findAll({ type: 'Image' })).map(found => found.props.alt)).toEqual([
+    expect((await ui.findAll({ type: 'Image' })).map((found) => found.props.alt)).toEqual([
       'screenshot 1 · 16×12',
       'screenshot 2 · 16×12',
     ])
@@ -234,7 +233,7 @@ describe('register', () => {
       viewport: VIEWPORT,
     })
 
-    expect((await ui.findAll({ type: 'Image' })).map(image => image.props.alt)).toEqual([
+    expect((await ui.findAll({ type: 'Image' })).map((image) => image.props.alt)).toEqual([
       'Image #3 · 16×12',
       'Image #4 · 16×12',
     ])
@@ -271,7 +270,8 @@ describe('register', () => {
 
   test('/images off draws every row alone, and /images turns them back on', async ($, on) => {
     engineRow(on)
-    const run = (args: string) => $.command.run({ command: 'images', args, origin: { kind: 'composer' }, presentation: PRESENTATION })
+    const run = (args: string) =>
+      $.command.run({ command: 'images', args, origin: { kind: 'composer' }, presentation: PRESENTATION })
 
     expect((await run('off')).text).toBe('Pictures are off for this session.')
 

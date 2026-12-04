@@ -103,7 +103,7 @@ inside another code block, stays as text.
   brings them back, and a bare **`/images`** flips between the two. It is the
   way to hide pictures on the main screen, where clicks don't reach them,
   and before you share your screen.
-- **Picture height:** `/config` has a *Picture height* row (`maxRows`, 2 to
+- **Picture height:** `/config` has a _Picture height_ row (`maxRows`, 2 to
   256, default 20): the most rows a picture takes, its caption included. A
   short terminal gives a picture half its height at most. In settings:
 
@@ -113,13 +113,13 @@ inside another code block, stays as text.
 
 ## What it draws, and what it doesn't
 
-| The image is | Drawn as |
-| --- | --- |
-| PNG | the PNG as it is, or decoded and shrunk when it is over its share of 2 MiB |
-| JPEG | decoded (jpeg-js), shrunk to fit |
-| GIF | its first frame (omggif), shrunk to fit |
-| WebP | a dim line: `a.webp not drawn: no decoder for image/webp here` |
-| 1, 2 or 4-bit grayscale PNG over its share | a dim line saying so |
+| The image is                               | Drawn as                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| PNG                                        | the PNG as it is, or decoded and shrunk when it is over its share of 2 MiB |
+| JPEG                                       | decoded (jpeg-js), shrunk to fit                                           |
+| GIF                                        | its first frame (omggif), shrunk to fit                                    |
+| WebP                                       | a dim line: `a.webp not drawn: no decoder for image/webp here`             |
+| 1, 2 or 4-bit grayscale PNG over its share | a dim line saying so                                                       |
 
 Note that `Read` re-encodes large images before the model sees them. A 645 KB
 PNG arrives as JPEG. The mod draws what the model saw, not the file on disk.

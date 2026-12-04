@@ -14,11 +14,7 @@ const DECODERS = [
   },
   {
     entry: 'scripts/fast-png-decode.ts',
-    licenses: [
-      'node_modules/fast-png/LICENSE',
-      'node_modules/fflate/LICENSE',
-      'node_modules/iobuffer/LICENSE',
-    ],
+    licenses: ['node_modules/fast-png/LICENSE', 'node_modules/fflate/LICENSE', 'node_modules/iobuffer/LICENSE'],
     out: 'fast-png.js',
   },
 ]
@@ -29,7 +25,7 @@ const PATCHES = [
   {
     file: /fast-png\/lib\/helpers\/text\.js$/,
     from: "new TextDecoder('latin1')",
-    to: '{ decode: bytes => Array.from(bytes, byte => String.fromCharCode(byte)).join(\'\') }',
+    to: "{ decode: bytes => Array.from(bytes, byte => String.fromCharCode(byte)).join('') }",
   },
 ]
 

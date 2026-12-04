@@ -20,12 +20,7 @@ export type Rgba = {
 export const fitRgba = (rgba: Rgba, maxBytes: number): Rgba => {
   const { data, width, height } = rgba
 
-  const scale = Math.min(
-    1,
-    Math.sqrt(maxBytes / 4 / (width * height)),
-    MAX_RGBA_SIDE / width,
-    MAX_RGBA_SIDE / height,
-  )
+  const scale = Math.min(1, Math.sqrt(maxBytes / 4 / (width * height)), MAX_RGBA_SIDE / width, MAX_RGBA_SIDE / height)
 
   if (scale === 1) {
     return rgba

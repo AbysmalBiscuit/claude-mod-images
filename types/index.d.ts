@@ -21,6 +21,7 @@ declare module 'claude-code' {
     images: {
       isHidden: StateFamily<ImagesIsHidden>
       isOff: ImagesIsOff
-      isSourceShown: StateFamily<ImagesIsSourceShown>    }
+      isSourceShown: StateFamily<ImagesIsSourceShown>
+    }
   }
 }

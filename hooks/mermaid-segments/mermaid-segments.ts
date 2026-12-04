@@ -35,7 +35,7 @@ export const segmentsOf = (text: string): Segment[] => {
     markdown = []
   }
 
-  for (let at = 0; at < lines.length; ) {
+  for (let at = 0; at < lines.length;) {
     const [, fence, info = ''] = OPENING.exec(lines[at]!) ?? []
     const end = fence ? lines.findIndex((line, index) => index > at && closes(line, fence)) : -1
 

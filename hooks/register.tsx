@@ -63,7 +63,7 @@ async function shownOf(
   const maxBytes = Math.floor(MAX_SOURCE_BYTES / pictures.length)
 
   return Promise.all(
-    pictures.map(async picture => ({
+    pictures.map(async (picture) => ({
       id: picture.id,
       drawable: drawableFor(drawables, picture, maxBytes),
       name: picture.name,
@@ -74,7 +74,7 @@ async function shownOf(
 }
 
 async function toggle($: EngineInterface, id: string) {
-  await update($, { ...IS_HIDDEN, id }, isHidden => !isHidden)
+  await update($, { ...IS_HIDDEN, id }, (isHidden) => !isHidden)
 }
 
 // A prompt row's pictures, found once per row: the conversation is read
@@ -144,7 +144,7 @@ function pngOf($: EngineInterface, renderings: Map<string, Rendering>, source: s
     renderings.delete(renderings.keys().next().value!)
   }
 
-  void mermaidPng($, source).then(png => {
+  void mermaidPng($, source).then((png) => {
     rendering.png = png
     $.ui.invalidate('ui.render')
   })
@@ -164,14 +164,17 @@ async function withDiagrams(
   held: Held,
 ): Promise<RenderElement> {
   const segments = segmentsOf(e.props.text)
-  const sources = segments.flatMap(segment => (segment.kind === 'mermaid' ? [segment.source] : []))
+  const sources = segments.flatMap((segment) => (segment.kind === 'mermaid' ? [segment.source] : []))
 
   if (sources.length === 0 || !segments.every(fitsElements) || (await read($, IS_OFF))) {
     return next(e)
   }
 
   const [first, ...rest] = segments
-  const head = await next({ ...e, props: { ...e.props, text: first?.kind === 'markdown' ? first.text : 'mermaid diagram' } })
+  const head = await next({
+    ...e,
+    props: { ...e.props, text: first?.kind === 'markdown' ? first.text : 'mermaid diagram' },
+  })
   const maxBytes = Math.floor(MAX_SOURCE_BYTES / sources.length)
   let place = 0
 
@@ -195,7 +198,7 @@ async function withDiagrams(
           source: segment.source,
           drawable,
           isSourceShown: (await read($, { ...IS_SOURCE_SHOWN, id })) ?? false,
-          onToggle: () => void update($, { ...IS_SOURCE_SHOWN, id }, isShown => !isShown),
+          onToggle: () => void update($, { ...IS_SOURCE_SHOWN, id }, (isShown) => !isShown),
         },
       }
     }),
@@ -249,13 +252,13 @@ export function register(on: On, options: PluginOptions) {
     withPictures($, e, await next(e), picturesOf(e.props), held),
   )
 
-  on(
-    'ui.render',
-    { component: 'ToolGroup', surface: 'terminal', props: { isExpanded: false } },
-    async ($, e, next) => withPictures($, e, await next(e), e.props.calls.flatMap(picturesOf), held),
+  on('ui.render', { component: 'ToolGroup', surface: 'terminal', props: { isExpanded: false } }, async ($, e, next) =>
+    withPictures($, e, await next(e), e.props.calls.flatMap(picturesOf), held),
   )
 
-  on('ui.render', { component: 'AssistantMessage', surface: 'terminal' }, ($, e, next) => withDiagrams($, e, next, held))
+  on('ui.render', { component: 'AssistantMessage', surface: 'terminal' }, ($, e, next) =>
+    withDiagrams($, e, next, held),
+  )
 
   on(
     'ui.render',

@@ -33,7 +33,7 @@ describe('mermaid', () => {
 
     const ui = await mountReply($, REPLY)
 
-    expect(runs.map(run => run.stdin)).toEqual(['graph TD\n  A-->B'])
+    expect(runs.map((run) => run.stdin)).toEqual(['graph TD\n  A-->B'])
     expect(await ui.find({ type: 'Text', text: 'engine The flow:' })).toBeDefined()
     expect((await ui.find({ type: 'Image' }))?.props).toMatchObject({
       source: { png: TINY_PNG },

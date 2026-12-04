@@ -26,14 +26,14 @@ export const pastedPicturesOf = (
 ): Picture[] | null => {
   const message = messages.findLast(
     ({ role, content }) =>
-      role === 'user' && content.some(block => isRecord(block) && block.type === 'text' && block.text === text),
+      role === 'user' && content.some((block) => isRecord(block) && block.type === 'text' && block.text === text),
   )
 
   if (!message) {
     return null
   }
 
-  const images = message.content.filter(block => isRecord(block) && block.type === 'image')
+  const images = message.content.filter((block) => isRecord(block) && block.type === 'image')
   // Claude Code keys a prompt's pastes by id and sends their blocks in id
   // order, whatever order the markers take in the text.
   const numbers = [...new Set(Array.from(text.matchAll(/\[Image #(\d+)\]/g), ([, number]) => Number(number)))].sort(

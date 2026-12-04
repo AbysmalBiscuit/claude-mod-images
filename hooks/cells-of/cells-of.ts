@@ -8,8 +8,7 @@ export type Cells = {
   rows: number
 }
 
-const clampCells = (cells: number) =>
-  Math.min(MAX_IMAGE_CELLS, Math.max(1, Math.round(cells)))
+const clampCells = (cells: number) => Math.min(MAX_IMAGE_CELLS, Math.max(1, Math.round(cells)))
 
 /**
  * The box a picture draws in: its own aspect, as wide as the room allows and
@@ -21,13 +20,7 @@ const clampCells = (cells: number) =>
  * @returns the columns and rows, each 1 to 255
  */
 export const cellsOf = (width: number, height: number, room: Cells): Cells => {
-  const columns = clampCells(
-    Math.min(
-      room.columns,
-      width / CELL_PIXELS,
-      (room.rows * width) / (height * CELL_ASPECT),
-    ),
-  )
+  const columns = clampCells(Math.min(room.columns, width / CELL_PIXELS, (room.rows * width) / (height * CELL_ASPECT)))
 
   return {
     columns,
