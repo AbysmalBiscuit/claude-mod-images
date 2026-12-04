@@ -26,7 +26,13 @@ jobs:
           version=$(sed -n '1s/^\/\/ Written by Claude Code \(.*\)\.$/\1/p' types/claude-code/claude-code.d.ts)
           npm install --global "@anthropic-ai/claude-code@${version:?no Claude Code version on the first line of the types}"
 
-      - run: bun run check
+      - run: bun check
+
+      - run: bun fmt --check
+
+      - run: bun run validate
+
+      - run: bun run test
 
       - name: Vendored decoders match their packages
         run: bun run vendor && git diff --exit-code hooks/vendor

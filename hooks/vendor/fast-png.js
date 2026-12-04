@@ -106,25 +106,25 @@ var x;
 var i;
 var hMap = function(cd, mb, r) {
   var s = cd.length;
-  var i2 = 0;
+  var i = 0;
   var l = new u16(mb);
-  for (;i2 < s; ++i2) {
-    if (cd[i2])
-      ++l[cd[i2] - 1];
+  for (;i < s; ++i) {
+    if (cd[i])
+      ++l[cd[i] - 1];
   }
   var le = new u16(mb);
-  for (i2 = 1;i2 < mb; ++i2) {
-    le[i2] = le[i2 - 1] + l[i2 - 1] << 1;
+  for (i = 1;i < mb; ++i) {
+    le[i] = le[i - 1] + l[i - 1] << 1;
   }
   var co;
   if (r) {
     co = new u16(1 << mb);
     var rvb = 15 - mb;
-    for (i2 = 0;i2 < s; ++i2) {
-      if (cd[i2]) {
-        var sv = i2 << 4 | cd[i2];
-        var r_1 = mb - cd[i2];
-        var v = le[cd[i2] - 1]++ << r_1;
+    for (i = 0;i < s; ++i) {
+      if (cd[i]) {
+        var sv = i << 4 | cd[i];
+        var r_1 = mb - cd[i];
+        var v = le[cd[i] - 1]++ << r_1;
         for (var m = v | (1 << r_1) - 1;v <= m; ++v) {
           co[rev[v] >> rvb] = sv;
         }
@@ -132,9 +132,9 @@ var hMap = function(cd, mb, r) {
     }
   } else {
     co = new u16(s);
-    for (i2 = 0;i2 < s; ++i2) {
-      if (cd[i2]) {
-        co[i2] = rev[le[cd[i2] - 1]++] >> 15 - cd[i2];
+    for (i = 0;i < s; ++i) {
+      if (cd[i]) {
+        co[i] = rev[le[cd[i] - 1]++] >> 15 - cd[i];
       }
     }
   }
@@ -161,9 +161,9 @@ var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
 var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
 var max = function(a) {
   var m = a[0];
-  for (var i2 = 1;i2 < a.length; ++i2) {
-    if (a[i2] > m)
-      m = a[i2];
+  for (var i = 1;i < a.length; ++i) {
+    if (a[i] > m)
+      m = a[i];
   }
   return m;
 };
@@ -219,15 +219,15 @@ var inflt = function(dat, st, buf, dict) {
   var noSt = st.i;
   if (noBuf)
     buf = new u8(sl * 3);
-  var cbuf = function(l2) {
+  var cbuf = function(l) {
     var bl = buf.length;
-    if (l2 > bl) {
-      var nbuf = new u8(Math.max(bl * 2, l2));
+    if (l > bl) {
+      var nbuf = new u8(Math.max(bl * 2, l));
       nbuf.set(buf);
       buf = nbuf;
     }
   };
-  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, lm = st.l, dm = st.d, lbt = st.m, dbt = st.n;
+  var final = st.f || 0, pos = st.p || 0, bt = st.b || 0, { l: lm, d: dm, m: lbt, n: dbt } = st;
   var tbts = sl * 8;
   do {
     if (!lm) {
@@ -254,28 +254,28 @@ var inflt = function(dat, st, buf, dict) {
         pos += 14;
         var ldt = new u8(tl);
         var clt = new u8(19);
-        for (var i2 = 0;i2 < hcLen; ++i2) {
-          clt[clim[i2]] = bits(dat, pos + i2 * 3, 7);
+        for (var i = 0;i < hcLen; ++i) {
+          clt[clim[i]] = bits(dat, pos + i * 3, 7);
         }
         pos += hcLen * 3;
         var clb = max(clt), clbmsk = (1 << clb) - 1;
         var clm = hMap(clt, clb, 1);
-        for (var i2 = 0;i2 < tl; ) {
+        for (var i = 0;i < tl; ) {
           var r = clm[bits(dat, pos, clbmsk)];
           pos += r & 15;
           var s = r >> 4;
           if (s < 16) {
-            ldt[i2++] = s;
+            ldt[i++] = s;
           } else {
             var c = 0, n = 0;
             if (s == 16)
-              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i2 - 1];
+              n = 3 + bits(dat, pos, 3), pos += 2, c = ldt[i - 1];
             else if (s == 17)
               n = 3 + bits(dat, pos, 7), pos += 3;
             else if (s == 18)
               n = 11 + bits(dat, pos, 127), pos += 7;
             while (n--)
-              ldt[i2++] = c;
+              ldt[i++] = c;
           }
         }
         var lt = ldt.subarray(0, hLit), dt = ldt.subarray(hLit);
@@ -313,8 +313,8 @@ var inflt = function(dat, st, buf, dict) {
       } else {
         var add = sym - 254;
         if (sym > 264) {
-          var i2 = sym - 257, b = fleb[i2];
-          add = bits(dat, pos, (1 << b) - 1) + fl[i2];
+          var i = sym - 257, b = fleb[i];
+          add = bits(dat, pos, (1 << b) - 1) + fl[i];
           pos += b;
         }
         var d = dm[bits16(dat, pos) & dms], dsym = d >> 4;
@@ -360,7 +360,7 @@ var zls = function(d, dict) {
   return (d[1] >> 3 & 4) + 2;
 };
 var Inflate = /* @__PURE__ */ function() {
-  function Inflate2(opts, cb) {
+  function Inflate(opts, cb) {
     if (typeof opts == "function")
       cb = opts, opts = {};
     this.ondata = cb;
@@ -371,7 +371,7 @@ var Inflate = /* @__PURE__ */ function() {
     if (dict)
       this.o.set(dict);
   }
-  Inflate2.prototype.e = function(c) {
+  Inflate.prototype.e = function(c) {
     if (!this.ondata)
       err(5);
     if (this.d)
@@ -383,7 +383,7 @@ var Inflate = /* @__PURE__ */ function() {
       n.set(this.p), n.set(c, this.p.length), this.p = n;
     }
   };
-  Inflate2.prototype.c = function(final) {
+  Inflate.prototype.c = function(final) {
     this.s.i = +(this.d = final || false);
     var bts = this.s.b;
     var dt = inflt(this.p, this.s, this.o);
@@ -391,17 +391,17 @@ var Inflate = /* @__PURE__ */ function() {
     this.o = slc(dt, this.s.b - 32768), this.s.b = this.o.length;
     this.p = slc(this.p, this.s.p / 8 | 0), this.s.p &= 7;
   };
-  Inflate2.prototype.push = function(chunk, final) {
+  Inflate.prototype.push = function(chunk, final) {
     this.e(chunk), this.c(final);
   };
-  return Inflate2;
+  return Inflate;
 }();
 var Unzlib = /* @__PURE__ */ function() {
-  function Unzlib2(opts, cb) {
+  function Unzlib(opts, cb) {
     Inflate.call(this, opts, cb);
     this.v = opts && opts.dictionary ? 2 : 1;
   }
-  Unzlib2.prototype.push = function(chunk, final) {
+  Unzlib.prototype.push = function(chunk, final) {
     Inflate.prototype.e.call(this, chunk);
     if (this.v) {
       if (this.p.length < 6 && !final)
@@ -415,7 +415,7 @@ var Unzlib = /* @__PURE__ */ function() {
     }
     Inflate.prototype.c.call(this, final);
   };
-  return Unzlib2;
+  return Unzlib;
 }();
 function unzlibSync(data, opts) {
   return inflt(data.subarray(zls(data, opts && opts.dictionary), -4), { i: 2 }, opts && opts.out, opts && opts.dictionary);
@@ -586,12 +586,12 @@ class IOBuffer {
     const offset = this.byteOffset + this.offset;
     const slice = this.buffer.slice(offset, offset + bytes);
     if (this.littleEndian === hostBigEndian && type !== "uint8" && type !== "int8") {
-      const slice2 = new Uint8Array(this.buffer.slice(offset, offset + bytes));
-      slice2.reverse();
-      const returnArray2 = new typedArrays[type](slice2.buffer);
+      const slice = new Uint8Array(this.buffer.slice(offset, offset + bytes));
+      slice.reverse();
+      const returnArray = new typedArrays[type](slice.buffer);
       this.offset += bytes;
-      returnArray2.reverse();
-      return returnArray2;
+      returnArray.reverse();
+      return returnArray;
     }
     const returnArray = new typedArrays[type](slice);
     this.offset += bytes;
@@ -642,7 +642,7 @@ class IOBuffer {
   }
   readChars(n = 1) {
     let result = "";
-    for (let i2 = 0;i2 < n; i2++) {
+    for (let i = 0;i < n; i++) {
       result += this.readChar();
     }
     return result;
@@ -674,8 +674,8 @@ class IOBuffer {
   }
   writeBytes(bytes) {
     this.ensureAvailable(bytes.length);
-    for (let i2 = 0;i2 < bytes.length; i2++) {
-      this._data.setUint8(this.offset++, bytes[i2]);
+    for (let i = 0;i < bytes.length; i++) {
+      this._data.setUint8(this.offset++, bytes[i]);
     }
     this._updateLastWrittenByte();
     return this;
@@ -740,8 +740,8 @@ class IOBuffer {
     return this.writeUint8(str.charCodeAt(0));
   }
   writeChars(str) {
-    for (let i2 = 0;i2 < str.length; i2++) {
-      this.writeUint8(str.charCodeAt(i2));
+    for (let i = 0;i < str.length; i++) {
+      this.writeUint8(str.charCodeAt(i));
     }
     return this;
   }
@@ -795,64 +795,64 @@ function checkCrc(buffer, crcLength, chunkName) {
 
 // node_modules/fast-png/lib/helpers/unfilter.js
 function unfilterNone(currentLine, newLine, bytesPerLine) {
-  for (let i2 = 0;i2 < bytesPerLine; i2++) {
-    newLine[i2] = currentLine[i2];
+  for (let i = 0;i < bytesPerLine; i++) {
+    newLine[i] = currentLine[i];
   }
 }
 function unfilterSub(currentLine, newLine, bytesPerLine, bytesPerPixel) {
-  let i2 = 0;
-  for (;i2 < bytesPerPixel; i2++) {
-    newLine[i2] = currentLine[i2];
+  let i = 0;
+  for (;i < bytesPerPixel; i++) {
+    newLine[i] = currentLine[i];
   }
-  for (;i2 < bytesPerLine; i2++) {
-    newLine[i2] = currentLine[i2] + newLine[i2 - bytesPerPixel] & 255;
+  for (;i < bytesPerLine; i++) {
+    newLine[i] = currentLine[i] + newLine[i - bytesPerPixel] & 255;
   }
 }
 function unfilterUp(currentLine, newLine, prevLine, bytesPerLine) {
-  let i2 = 0;
+  let i = 0;
   if (prevLine.length === 0) {
-    for (;i2 < bytesPerLine; i2++) {
-      newLine[i2] = currentLine[i2];
+    for (;i < bytesPerLine; i++) {
+      newLine[i] = currentLine[i];
     }
   } else {
-    for (;i2 < bytesPerLine; i2++) {
-      newLine[i2] = currentLine[i2] + prevLine[i2] & 255;
+    for (;i < bytesPerLine; i++) {
+      newLine[i] = currentLine[i] + prevLine[i] & 255;
     }
   }
 }
 function unfilterAverage(currentLine, newLine, prevLine, bytesPerLine, bytesPerPixel) {
-  let i2 = 0;
+  let i = 0;
   if (prevLine.length === 0) {
-    for (;i2 < bytesPerPixel; i2++) {
-      newLine[i2] = currentLine[i2];
+    for (;i < bytesPerPixel; i++) {
+      newLine[i] = currentLine[i];
     }
-    for (;i2 < bytesPerLine; i2++) {
-      newLine[i2] = currentLine[i2] + (newLine[i2 - bytesPerPixel] >> 1) & 255;
+    for (;i < bytesPerLine; i++) {
+      newLine[i] = currentLine[i] + (newLine[i - bytesPerPixel] >> 1) & 255;
     }
   } else {
-    for (;i2 < bytesPerPixel; i2++) {
-      newLine[i2] = currentLine[i2] + (prevLine[i2] >> 1) & 255;
+    for (;i < bytesPerPixel; i++) {
+      newLine[i] = currentLine[i] + (prevLine[i] >> 1) & 255;
     }
-    for (;i2 < bytesPerLine; i2++) {
-      newLine[i2] = currentLine[i2] + (newLine[i2 - bytesPerPixel] + prevLine[i2] >> 1) & 255;
+    for (;i < bytesPerLine; i++) {
+      newLine[i] = currentLine[i] + (newLine[i - bytesPerPixel] + prevLine[i] >> 1) & 255;
     }
   }
 }
 function unfilterPaeth(currentLine, newLine, prevLine, bytesPerLine, bytesPerPixel) {
-  let i2 = 0;
+  let i = 0;
   if (prevLine.length === 0) {
-    for (;i2 < bytesPerPixel; i2++) {
-      newLine[i2] = currentLine[i2];
+    for (;i < bytesPerPixel; i++) {
+      newLine[i] = currentLine[i];
     }
-    for (;i2 < bytesPerLine; i2++) {
-      newLine[i2] = currentLine[i2] + newLine[i2 - bytesPerPixel] & 255;
+    for (;i < bytesPerLine; i++) {
+      newLine[i] = currentLine[i] + newLine[i - bytesPerPixel] & 255;
     }
   } else {
-    for (;i2 < bytesPerPixel; i2++) {
-      newLine[i2] = currentLine[i2] + prevLine[i2] & 255;
+    for (;i < bytesPerPixel; i++) {
+      newLine[i] = currentLine[i] + prevLine[i] & 255;
     }
-    for (;i2 < bytesPerLine; i2++) {
-      newLine[i2] = currentLine[i2] + paethPredictor(newLine[i2 - bytesPerPixel], prevLine[i2], prevLine[i2 - bytesPerPixel]) & 255;
+    for (;i < bytesPerLine; i++) {
+      newLine[i] = currentLine[i] + paethPredictor(newLine[i - bytesPerPixel], prevLine[i], prevLine[i - bytesPerPixel]) & 255;
     }
   }
 }
@@ -925,13 +925,13 @@ function decodeInterlaceAdam7(params) {
       const newLine = new Uint8Array(passLineBytes);
       applyUnfilter(filterType, currentLine, newLine, prevLine, passLineBytes, bytesPerPixel);
       prevLine.set(newLine);
-      for (let x2 = 0;x2 < passWidth; x2++) {
-        const outputX = pass.x + x2 * pass.xStep;
+      for (let x = 0;x < passWidth; x++) {
+        const outputX = pass.x + x * pass.xStep;
         const outputY = pass.y + y * pass.yStep;
         if (outputX >= width || outputY >= height)
           continue;
-        for (let i2 = 0;i2 < bytesPerPixel; i2++) {
-          resultData[(outputY * width + outputX) * bytesPerPixel + i2] = newLine[x2 * bytesPerPixel + i2];
+        for (let i = 0;i < bytesPerPixel; i++) {
+          resultData[(outputY * width + outputX) * bytesPerPixel + i] = newLine[x * bytesPerPixel + i];
         }
       }
     }
@@ -966,9 +966,9 @@ function decodeInterlaceNull(params) {
   let offset = 0;
   let currentLine;
   let newLine;
-  for (let i2 = 0;i2 < height; i2++) {
+  for (let i = 0;i < height; i++) {
     currentLine = data.subarray(offset + 1, offset + 1 + bytesPerLine);
-    newLine = newData.subarray(i2 * bytesPerLine, (i2 + 1) * bytesPerLine);
+    newLine = newData.subarray(i * bytesPerLine, (i + 1) * bytesPerLine);
     switch (data[offset]) {
       case 0:
         unfilterNone(currentLine, newLine, bytesPerLine);
@@ -1018,8 +1018,8 @@ function hasPngSignature(array) {
   if (array.length < pngSignature.length) {
     return false;
   }
-  for (let i2 = 0;i2 < pngSignature.length; i2++) {
-    if (array[i2] !== pngSignature[i2]) {
+  for (let i = 0;i < pngSignature.length; i++) {
+    if (array[i] !== pngSignature[i]) {
       return false;
     }
   }
@@ -1116,17 +1116,17 @@ class PngDecoder extends IOBuffer {
   _inflatorResult;
   constructor(data, options = {}) {
     super(data);
-    const { checkCrc: checkCrc2 = false } = options;
-    this._checkCrc = checkCrc2;
+    const { checkCrc = false } = options;
+    this._checkCrc = checkCrc;
     this._inflator = new Unzlib((chunk, final) => {
       this._chunks.push(chunk);
       if (final) {
         const totalLength = this._chunks.reduce((sum, c) => sum + c.length, 0);
         this._inflatorResult = new Uint8Array(totalLength);
         let offset = 0;
-        for (const chunk2 of this._chunks) {
-          this._inflatorResult.set(chunk2, offset);
-          offset += chunk2.length;
+        for (const chunk of this._chunks) {
+          this._inflatorResult.set(chunk, offset);
+          offset += chunk.length;
         }
         this._chunks = [];
       }
@@ -1321,7 +1321,7 @@ class PngDecoder extends IOBuffer {
     this._hasPalette = true;
     const palette = [];
     this._palette = palette;
-    for (let i2 = 0;i2 < l; i2++) {
+    for (let i = 0;i < l; i++) {
       palette.push([this.readUint8(), this.readUint8(), this.readUint8()]);
     }
   }
@@ -1361,8 +1361,8 @@ class PngDecoder extends IOBuffer {
         }
         this._hasTransparency = true;
         this._transparency = new Uint16Array(length / 2);
-        for (let i2 = 0;i2 < length / 2; i2++) {
-          this._transparency[i2] = this.readUint16();
+        for (let i = 0;i < length / 2; i++) {
+          this._transparency[i] = this.readUint16();
         }
         break;
       }
@@ -1370,13 +1370,13 @@ class PngDecoder extends IOBuffer {
         if (length > this._palette.length) {
           throw new Error(`tRNS chunk contains more alpha values than there are palette colors (${length} vs ${this._palette.length})`);
         }
-        let i2 = 0;
-        for (;i2 < length; i2++) {
+        let i = 0;
+        for (;i < length; i++) {
           const alpha = this.readByte();
-          this._palette[i2].push(alpha);
+          this._palette[i].push(alpha);
         }
-        for (;i2 < this._palette.length; i2++) {
-          this._palette[i2].push(255);
+        for (;i < this._palette.length; i++) {
+          this._palette[i].push(255);
         }
         break;
       }
@@ -1419,14 +1419,14 @@ class PngDecoder extends IOBuffer {
     this._apng.numberOfPlays = this._numberOfPlays;
     this._apng.text = this._png.text;
     this._apng.resolution = this._png.resolution;
-    for (let i2 = 0;i2 < this._numberOfFrames; i2++) {
+    for (let i = 0;i < this._numberOfFrames; i++) {
       const newFrame = {
-        sequenceNumber: this._frames[i2].sequenceNumber,
-        delayNumber: this._frames[i2].delayNumber,
-        delayDenominator: this._frames[i2].delayDenominator,
+        sequenceNumber: this._frames[i].sequenceNumber,
+        delayNumber: this._frames[i].delayNumber,
+        delayDenominator: this._frames[i].delayDenominator,
         data: this._apng.depth === 8 ? new Uint8Array(this._apng.width * this._apng.height * this._apng.channels) : new Uint16Array(this._apng.width * this._apng.height * this._apng.channels)
       };
-      const frame = this._frames.at(i2);
+      const frame = this._frames.at(i);
       if (frame) {
         frame.data = decodeInterlaceNull({
           data: frame.data,
@@ -1441,10 +1441,10 @@ class PngDecoder extends IOBuffer {
         if (this._hasTransparency) {
           this._apng.transparency = this._transparency;
         }
-        if (i2 === 0 || frame.xOffset === 0 && frame.yOffset === 0 && frame.width === this._png.width && frame.height === this._png.height) {
+        if (i === 0 || frame.xOffset === 0 && frame.yOffset === 0 && frame.width === this._png.width && frame.height === this._png.height) {
           newFrame.data = frame.data;
         } else {
-          const prevFrame = this._apng.frames.at(i2 - 1);
+          const prevFrame = this._apng.frames.at(i - 1);
           this.disposeFrame(frame, prevFrame, newFrame);
           this.addFrameDataToCanvas(newFrame, frame);
         }
@@ -1566,9 +1566,9 @@ class PngDecoder extends IOBuffer {
         const totalLength = this._chunks.reduce((sum, c) => sum + c.length, 0);
         this._inflatorResult = new Uint8Array(totalLength);
         let offset = 0;
-        for (const chunk2 of this._chunks) {
-          this._inflatorResult.set(chunk2, offset);
-          offset += chunk2.length;
+        for (const chunk of this._chunks) {
+          this._inflatorResult.set(chunk, offset);
+          offset += chunk.length;
         }
         this._chunks = [];
       }

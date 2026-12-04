@@ -3,18 +3,16 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "packageManager": "bun@1.4.0",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "vendor": "bun scripts/vendor.ts",
-    "typecheck": "tsc -p .",
     "validate": "claude plugin validate .claude-plugin/plugin.json && claude plugin validate .claude-plugin/marketplace.json",
     "test": "claude plugin test .",
-    "check": "bun run typecheck && bun run validate && bun run test"
+    "verify": "bun check && bun fmt --check && bun run validate && bun run test"
   },
   "devDependencies": {
     "fast-png": "8.0.0",
     "jpeg-js": "0.4.4",
-    "omggif": "1.0.10",
-    "typescript": "^5.9.0"
+    "omggif": "1.0.10"
   }
 }

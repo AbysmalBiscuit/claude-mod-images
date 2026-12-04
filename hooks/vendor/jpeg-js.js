@@ -197,83 +197,83 @@ var require_decoder = __commonJS(function(exports, module) {
         return null;
       }
       function receive(length) {
-        var n2 = 0;
+        var n = 0;
         while (length > 0) {
           var bit = readBit();
           if (bit === null)
             return;
-          n2 = n2 << 1 | bit;
+          n = n << 1 | bit;
           length--;
         }
-        return n2;
+        return n;
       }
       function receiveAndExtend(length) {
-        var n2 = receive(length);
-        if (n2 >= 1 << length - 1)
-          return n2;
-        return n2 + (-1 << length) + 1;
+        var n = receive(length);
+        if (n >= 1 << length - 1)
+          return n;
+        return n + (-1 << length) + 1;
       }
-      function decodeBaseline(component2, zz) {
-        var t = decodeHuffman(component2.huffmanTableDC);
+      function decodeBaseline(component, zz) {
+        var t = decodeHuffman(component.huffmanTableDC);
         var diff = t === 0 ? 0 : receiveAndExtend(t);
-        zz[0] = component2.pred += diff;
-        var k2 = 1;
-        while (k2 < 64) {
-          var rs = decodeHuffman(component2.huffmanTableAC);
+        zz[0] = component.pred += diff;
+        var k = 1;
+        while (k < 64) {
+          var rs = decodeHuffman(component.huffmanTableAC);
           var s = rs & 15, r = rs >> 4;
           if (s === 0) {
             if (r < 15)
               break;
-            k2 += 16;
+            k += 16;
             continue;
           }
-          k2 += r;
-          var z = dctZigZag[k2];
+          k += r;
+          var z = dctZigZag[k];
           zz[z] = receiveAndExtend(s);
-          k2++;
+          k++;
         }
       }
-      function decodeDCFirst(component2, zz) {
-        var t = decodeHuffman(component2.huffmanTableDC);
+      function decodeDCFirst(component, zz) {
+        var t = decodeHuffman(component.huffmanTableDC);
         var diff = t === 0 ? 0 : receiveAndExtend(t) << successive;
-        zz[0] = component2.pred += diff;
+        zz[0] = component.pred += diff;
       }
-      function decodeDCSuccessive(component2, zz) {
+      function decodeDCSuccessive(component, zz) {
         zz[0] |= readBit() << successive;
       }
       var eobrun = 0;
-      function decodeACFirst(component2, zz) {
+      function decodeACFirst(component, zz) {
         if (eobrun > 0) {
           eobrun--;
           return;
         }
-        var k2 = spectralStart, e = spectralEnd;
-        while (k2 <= e) {
-          var rs = decodeHuffman(component2.huffmanTableAC);
+        var k = spectralStart, e = spectralEnd;
+        while (k <= e) {
+          var rs = decodeHuffman(component.huffmanTableAC);
           var s = rs & 15, r = rs >> 4;
           if (s === 0) {
             if (r < 15) {
               eobrun = receive(r) + (1 << r) - 1;
               break;
             }
-            k2 += 16;
+            k += 16;
             continue;
           }
-          k2 += r;
-          var z = dctZigZag[k2];
+          k += r;
+          var z = dctZigZag[k];
           zz[z] = receiveAndExtend(s) * (1 << successive);
-          k2++;
+          k++;
         }
       }
       var successiveACState = 0, successiveACNextValue;
-      function decodeACSuccessive(component2, zz) {
-        var k2 = spectralStart, e = spectralEnd, r = 0;
-        while (k2 <= e) {
-          var z = dctZigZag[k2];
+      function decodeACSuccessive(component, zz) {
+        var k = spectralStart, e = spectralEnd, r = 0;
+        while (k <= e) {
+          var z = dctZigZag[k];
           var direction = zz[z] < 0 ? -1 : 1;
           switch (successiveACState) {
             case 0:
-              var rs = decodeHuffman(component2.huffmanTableAC);
+              var rs = decodeHuffman(component.huffmanTableAC);
               var s = rs & 15, r = rs >> 4;
               if (s === 0) {
                 if (r < 15) {
@@ -313,7 +313,7 @@ var require_decoder = __commonJS(function(exports, module) {
                 zz[z] += (readBit() << successive) * direction;
               break;
           }
-          k2++;
+          k++;
         }
         if (successiveACState === 4) {
           eobrun--;
@@ -321,21 +321,21 @@ var require_decoder = __commonJS(function(exports, module) {
             successiveACState = 0;
         }
       }
-      function decodeMcu(component2, decode2, mcu2, row, col) {
-        var mcuRow = mcu2 / mcusPerLine | 0;
-        var mcuCol = mcu2 % mcusPerLine;
-        var blockRow = mcuRow * component2.v + row;
-        var blockCol = mcuCol * component2.h + col;
-        if (component2.blocks[blockRow] === undefined && opts.tolerantDecoding)
+      function decodeMcu(component, decode, mcu, row, col) {
+        var mcuRow = mcu / mcusPerLine | 0;
+        var mcuCol = mcu % mcusPerLine;
+        var blockRow = mcuRow * component.v + row;
+        var blockCol = mcuCol * component.h + col;
+        if (component.blocks[blockRow] === undefined && opts.tolerantDecoding)
           return;
-        decode2(component2, component2.blocks[blockRow][blockCol]);
+        decode(component, component.blocks[blockRow][blockCol]);
       }
-      function decodeBlock(component2, decode2, mcu2) {
-        var blockRow = mcu2 / component2.blocksPerLine | 0;
-        var blockCol = mcu2 % component2.blocksPerLine;
-        if (component2.blocks[blockRow] === undefined && opts.tolerantDecoding)
+      function decodeBlock(component, decode, mcu) {
+        var blockRow = mcu / component.blocksPerLine | 0;
+        var blockCol = mcu % component.blocksPerLine;
+        if (component.blocks[blockRow] === undefined && opts.tolerantDecoding)
           return;
-        decode2(component2, component2.blocks[blockRow][blockCol]);
+        decode(component, component.blocks[blockRow][blockCol]);
       }
       var componentsLength = components.length;
       var component, i, j, k, n;
@@ -417,11 +417,11 @@ var require_decoder = __commonJS(function(exports, module) {
         var qt = component.quantizationTable;
         var v0, v1, v2, v3, v4, v5, v6, v7, t;
         var p = dataIn;
-        var i2;
-        for (i2 = 0;i2 < 64; i2++)
-          p[i2] = zz[i2] * qt[i2];
-        for (i2 = 0;i2 < 8; ++i2) {
-          var row = 8 * i2;
+        var i;
+        for (i = 0;i < 64; i++)
+          p[i] = zz[i] * qt[i];
+        for (i = 0;i < 8; ++i) {
+          var row = 8 * i;
           if (p[1 + row] == 0 && p[2 + row] == 0 && p[3 + row] == 0 && p[4 + row] == 0 && p[5 + row] == 0 && p[6 + row] == 0 && p[7 + row] == 0) {
             t = dctSqrt2 * p[0 + row] + 512 >> 10;
             p[0 + row] = t;
@@ -475,10 +475,10 @@ var require_decoder = __commonJS(function(exports, module) {
           p[3 + row] = v3 + v4;
           p[4 + row] = v3 - v4;
         }
-        for (i2 = 0;i2 < 8; ++i2) {
-          var col = i2;
+        for (i = 0;i < 8; ++i) {
+          var col = i;
           if (p[1 * 8 + col] == 0 && p[2 * 8 + col] == 0 && p[3 * 8 + col] == 0 && p[4 * 8 + col] == 0 && p[5 * 8 + col] == 0 && p[6 * 8 + col] == 0 && p[7 * 8 + col] == 0) {
-            t = dctSqrt2 * dataIn[i2 + 0] + 8192 >> 14;
+            t = dctSqrt2 * dataIn[i + 0] + 8192 >> 14;
             p[0 * 8 + col] = t;
             p[1 * 8 + col] = t;
             p[2 * 8 + col] = t;
@@ -530,9 +530,9 @@ var require_decoder = __commonJS(function(exports, module) {
           p[3 * 8 + col] = v3 + v4;
           p[4 * 8 + col] = v3 - v4;
         }
-        for (i2 = 0;i2 < 64; ++i2) {
-          var sample2 = 128 + (p[i2] + 8 >> 4);
-          dataOut[i2] = sample2 < 0 ? 0 : sample2 > 255 ? 255 : sample2;
+        for (i = 0;i < 64; ++i) {
+          var sample = 128 + (p[i] + 8 >> 4);
+          dataOut[i] = sample < 0 ? 0 : sample > 255 ? 255 : sample;
         }
       }
       requestMemoryAllocation(samplesPerLine * blocksPerColumn * 8);
@@ -578,50 +578,50 @@ var require_decoder = __commonJS(function(exports, module) {
           return value;
         }
         function readDataBlock() {
-          var length2 = readUint16();
-          var array = data.subarray(offset, offset + length2 - 2);
+          var length = readUint16();
+          var array = data.subarray(offset, offset + length - 2);
           offset += array.length;
           return array;
         }
-        function prepareComponents(frame2) {
-          var maxH2 = 1, maxV2 = 1;
-          var component2, componentId2;
-          for (componentId2 in frame2.components) {
-            if (frame2.components.hasOwnProperty(componentId2)) {
-              component2 = frame2.components[componentId2];
-              if (maxH2 < component2.h)
-                maxH2 = component2.h;
-              if (maxV2 < component2.v)
-                maxV2 = component2.v;
+        function prepareComponents(frame) {
+          var maxH = 1, maxV = 1;
+          var component, componentId;
+          for (componentId in frame.components) {
+            if (frame.components.hasOwnProperty(componentId)) {
+              component = frame.components[componentId];
+              if (maxH < component.h)
+                maxH = component.h;
+              if (maxV < component.v)
+                maxV = component.v;
             }
           }
-          var mcusPerLine = Math.ceil(frame2.samplesPerLine / 8 / maxH2);
-          var mcusPerColumn = Math.ceil(frame2.scanLines / 8 / maxV2);
-          for (componentId2 in frame2.components) {
-            if (frame2.components.hasOwnProperty(componentId2)) {
-              component2 = frame2.components[componentId2];
-              var blocksPerLine = Math.ceil(Math.ceil(frame2.samplesPerLine / 8) * component2.h / maxH2);
-              var blocksPerColumn = Math.ceil(Math.ceil(frame2.scanLines / 8) * component2.v / maxV2);
-              var blocksPerLineForMcu = mcusPerLine * component2.h;
-              var blocksPerColumnForMcu = mcusPerColumn * component2.v;
+          var mcusPerLine = Math.ceil(frame.samplesPerLine / 8 / maxH);
+          var mcusPerColumn = Math.ceil(frame.scanLines / 8 / maxV);
+          for (componentId in frame.components) {
+            if (frame.components.hasOwnProperty(componentId)) {
+              component = frame.components[componentId];
+              var blocksPerLine = Math.ceil(Math.ceil(frame.samplesPerLine / 8) * component.h / maxH);
+              var blocksPerColumn = Math.ceil(Math.ceil(frame.scanLines / 8) * component.v / maxV);
+              var blocksPerLineForMcu = mcusPerLine * component.h;
+              var blocksPerColumnForMcu = mcusPerColumn * component.v;
               var blocksToAllocate = blocksPerColumnForMcu * blocksPerLineForMcu;
               var blocks = [];
               requestMemoryAllocation(blocksToAllocate * 256);
-              for (var i2 = 0;i2 < blocksPerColumnForMcu; i2++) {
+              for (var i = 0;i < blocksPerColumnForMcu; i++) {
                 var row = [];
-                for (var j2 = 0;j2 < blocksPerLineForMcu; j2++)
+                for (var j = 0;j < blocksPerLineForMcu; j++)
                   row.push(new Int32Array(64));
                 blocks.push(row);
               }
-              component2.blocksPerLine = blocksPerLine;
-              component2.blocksPerColumn = blocksPerColumn;
-              component2.blocks = blocks;
+              component.blocksPerLine = blocksPerLine;
+              component.blocksPerColumn = blocksPerColumn;
+              component.blocks = blocks;
             }
           }
-          frame2.maxH = maxH2;
-          frame2.maxV = maxV2;
-          frame2.mcusPerLine = mcusPerLine;
-          frame2.mcusPerColumn = mcusPerColumn;
+          frame.maxH = maxH;
+          frame.maxV = maxV;
+          frame.mcusPerLine = mcusPerLine;
+          frame.mcusPerColumn = mcusPerColumn;
         }
         var jfif = null;
         var adobe = null;

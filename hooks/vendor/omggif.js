@@ -160,11 +160,11 @@ var require_omggif = __commonJS(function(exports) {
       buf[p++] = h >> 8 & 255;
       buf[p++] = using_local_palette === true ? 128 | min_code_size - 1 : 0;
       if (using_local_palette === true) {
-        for (var i2 = 0, il2 = palette.length;i2 < il2; ++i2) {
-          var rgb2 = palette[i2];
-          buf[p++] = rgb2 >> 16 & 255;
-          buf[p++] = rgb2 >> 8 & 255;
-          buf[p++] = rgb2 & 255;
+        for (var i = 0, il = palette.length;i < il; ++i) {
+          var rgb = palette[i];
+          buf[p++] = rgb >> 16 & 255;
+          buf[p++] = rgb >> 8 & 255;
+          buf[p++] = rgb & 255;
         }
       }
       p = GifWriterOutputLZWCodeStream(buf, p, min_code_size < 2 ? 2 : min_code_size, indexed_pixels);
@@ -404,7 +404,7 @@ var require_omggif = __commonJS(function(exports) {
       var num_pixels = frame.width * frame.height;
       var index_stream = new Uint8Array(num_pixels);
       GifReaderLZWOutputIndexStream(buf, frame.data_offset, index_stream, num_pixels);
-      var palette_offset2 = frame.palette_offset;
+      var palette_offset = frame.palette_offset;
       var trans = frame.transparent_index;
       if (trans === null)
         trans = 256;
@@ -433,9 +433,9 @@ var require_omggif = __commonJS(function(exports) {
         if (index === trans) {
           op += 4;
         } else {
-          var r = buf[palette_offset2 + index * 3];
-          var g = buf[palette_offset2 + index * 3 + 1];
-          var b = buf[palette_offset2 + index * 3 + 2];
+          var r = buf[palette_offset + index * 3];
+          var g = buf[palette_offset + index * 3 + 1];
+          var b = buf[palette_offset + index * 3 + 2];
           pixels[op++] = b;
           pixels[op++] = g;
           pixels[op++] = r;
@@ -449,7 +449,7 @@ var require_omggif = __commonJS(function(exports) {
       var num_pixels = frame.width * frame.height;
       var index_stream = new Uint8Array(num_pixels);
       GifReaderLZWOutputIndexStream(buf, frame.data_offset, index_stream, num_pixels);
-      var palette_offset2 = frame.palette_offset;
+      var palette_offset = frame.palette_offset;
       var trans = frame.transparent_index;
       if (trans === null)
         trans = 256;
@@ -478,9 +478,9 @@ var require_omggif = __commonJS(function(exports) {
         if (index === trans) {
           op += 4;
         } else {
-          var r = buf[palette_offset2 + index * 3];
-          var g = buf[palette_offset2 + index * 3 + 1];
-          var b = buf[palette_offset2 + index * 3 + 2];
+          var r = buf[palette_offset + index * 3];
+          var g = buf[palette_offset + index * 3 + 1];
+          var b = buf[palette_offset + index * 3 + 2];
           pixels[op++] = r;
           pixels[op++] = g;
           pixels[op++] = b;
