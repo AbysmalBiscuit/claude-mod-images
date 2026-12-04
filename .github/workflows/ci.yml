@@ -19,13 +19,6 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # The Claude Code that wrote types/claude-code, from its first line, so the
-      # engine the tests run against is the one the types describe.
-      - name: Install Claude Code
-        run: |
-          version=$(sed -n '1s/^\/\/ Written by Claude Code \(.*\)\.$/\1/p' types/claude-code/claude-code.d.ts)
-          npm install --global "@anthropic-ai/claude-code@${version:?no Claude Code version on the first line of the types}"
-
       - run: bun check
 
       - run: bun fmt --check

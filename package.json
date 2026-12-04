@@ -11,6 +11,7 @@
     "verify": "bun check && bun fmt --check && bun run validate && bun run test"
   },
   "devDependencies": {
+    "@anthropic-ai/claude-code": "2.1.337",
     "fast-png": "8.0.0",
     "jpeg-js": "0.4.4",
     "omggif": "1.0.10"

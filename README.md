@@ -138,16 +138,15 @@ Known limits:
 
 ```sh
 bun install
-bun run check     # typecheck, validate the plugin and marketplace, run the tests
+bun run verify    # typecheck, check formatting, validate, run the tests
 bun run vendor    # rebuild hooks/vendor from node_modules
 ```
 
-`types/claude-code/` holds the plugin API types, written by `/plugin-types`
-from Claude Code 2.1.282 (its first line says which). After a Claude Code
-update, run `/plugin-types types/claude-code` in a session here and commit
-the result. CI installs the
-Claude Code version that first line names, so the engine the tests run
-against always matches the types.
+`types/claude-code/` holds the plugin API types that Claude Code wrote out
+(its first line names the version). Claude Code ships them only inside its
+binary, so they are committed here. The tests and the validator run the
+Claude Code that `package.json` pins as a devDependency, so CI and local runs
+use the same engine. After a Claude Code update, bump that pin.
 
 `hooks/vendor/` holds the decoders, bundled as ES modules with their licenses
 on top. It's committed, because a hooks module can only import the plugin's
