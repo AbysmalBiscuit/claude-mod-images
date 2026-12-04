@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/AbysmalBiscuit/claude-mod-images/compare/v0.1.1...v0.1.2) (2026-12-04)
+
+
+### Features
+
+* draw mermaid code blocks as diagrams ([01cdf3d](https://github.com/AbysmalBiscuit/claude-mod-images/commit/01cdf3d8ce545aae54c0ea638dad28eed2714498))
+
 ## [0.1.1](https://github.com/AbysmalBiscuit/claude-mod-images/compare/v0.1.0...v0.1.1) (2026-10-06)
 
 
