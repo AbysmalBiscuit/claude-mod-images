@@ -2,8 +2,8 @@
 
 A Claude Mod that draws pictures right in the terminal transcript:
 
-- **Reads.** When Claude runs `Read` on a PNG, JPEG, or GIF, the picture shows
-  under the row.
+- **Reads.** When Claude runs `Read` on a PNG, JPEG, GIF or WebP, the
+  picture shows under the row.
 - **MCP tools.** Image blocks in an MCP tool's result (browser screenshots,
   charts) show under its row.
 - **Pastes.** Images you paste or drag into a prompt show under that prompt.
@@ -120,8 +120,15 @@ inside another code block, stays as text.
 | PNG                                        | the PNG as it is, or decoded and shrunk when it is over its share of 2 MiB |
 | JPEG                                       | decoded (jpeg-js), shrunk to fit                                           |
 | GIF                                        | its first frame (omggif), shrunk to fit                                    |
-| WebP                                       | a dim line: `a.webp not drawn: no decoder for image/webp here`             |
+| WebP, lossy or lossless                    | decoded (ts-webp, @nktkas/webp), shrunk to fit                             |
+| BMP: 1, 4, 8, 16, 24 or 32-bit             | decoded by the mod, shrunk to fit                                          |
+| RLE-compressed BMP                         | a dim line saying so                                                       |
+| any other type                             | a dim line: `a.tiff not drawn: no decoder for image/tiff here`             |
 | 1, 2 or 4-bit grayscale PNG over its share | a dim line saying so                                                       |
+
+WebP arrives from every source: a paste, `Read`, an MCP tool. BMP draws
+too: its decoder is short enough to write in the mod, so it adds no vendored
+file. A WebP draws its first frame, as a GIF does.
 
 Note that `Read` re-encodes large images before the model sees them. A 645 KB
 PNG arrives as JPEG. The mod draws what the model saw, not the file on disk.
@@ -158,4 +165,5 @@ own files.
 
 MIT, see [LICENSE](LICENSE). The decoders bundled in `hooks/vendor/` keep
 their own licenses, printed at the top of each file: jpeg-js (Apache-2.0 and
-BSD-3-Clause), omggif (MIT), fast-png, fflate and iobuffer (MIT).
+BSD-3-Clause), omggif (MIT), fast-png, fflate and iobuffer (MIT), ts-webp and
+@nktkas/webp (MIT).
