@@ -23,6 +23,10 @@ describe('cells-of', () => {
     expect(cellsOf(800, 800, { columns: 0, rows: 0 })).toEqual({ columns: 1, rows: 1 })
   })
 
+  test('a filled icon grows to the room, keeping its aspect', () => {
+    expect(cellsOf(32, 32, ROOM, { fill: true })).toEqual({ columns: 40, rows: 20 })
+  })
+
   test('a tall strip is held to 255 rows at most', () => {
     expect(cellsOf(10, 100_000, { columns: 95, rows: 1000 }).rows).toBe(255)
   })

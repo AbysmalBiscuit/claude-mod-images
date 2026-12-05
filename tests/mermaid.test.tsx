@@ -62,6 +62,23 @@ describe('mermaid', () => {
     expect(await ui.find({ type: 'Code' })).toBeUndefined()
   })
 
+  test('pressing expand grows the diagram to the chat window, and shrink fits it back', async ($, on) => {
+    engineRow(on)
+    on('process.run', () => ({ value: { exitCode: 0, stdout: TINY_PNG, stderr: '' } }))
+
+    const ui = await mountReply($, REPLY)
+    const before = (await ui.find({ type: 'Image' }))?.props
+
+    await ui.press({ key: 'reply-1#mermaid0:expand' })
+
+    expect((await ui.find({ type: 'Image' }))?.props).toMatchObject({ columns: 91, rows: 34 })
+    expect((await ui.find({ type: 'Button', key: 'reply-1#mermaid0:expand' }))?.text).toBe('⤡ shrink')
+
+    await ui.press({ key: 'reply-1#mermaid0:expand' })
+
+    expect((await ui.find({ type: 'Image' }))?.props).toEqual(before)
+  })
+
   test('a diagram mmdc cannot draw shows its source and why', async ($, on) => {
     engineRow(on)
     on('process.run', () => ({ value: { exitCode: 0, stdout: '', stderr: 'Parse error on line 2\n' } }))

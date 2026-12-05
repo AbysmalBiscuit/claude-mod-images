@@ -1,6 +1,6 @@
 import { describe, expect, test, tier } from 'claude-code/testing'
 
-import { roomOf } from '../hooks/room-of'
+import { expandedRoomOf, roomOf } from '../hooks/room-of'
 
 tier('user')
 
@@ -19,5 +19,17 @@ describe('room-of', () => {
 
   test('the image keeps at least one row', () => {
     expect(roomOf({ columns: 100, rows: 2 }, 2)).toEqual({ columns: 95, rows: 1 })
+  })
+
+  test('an expanded picture takes the width past the indent and the height less the prompt and caption', () => {
+    expect(expandedRoomOf({ columns: 100, rows: 40 })).toEqual({ columns: 95, rows: 34 })
+  })
+
+  test('an expanded picture ignores maxRows and the half-height cap', () => {
+    expect(expandedRoomOf({ columns: 100, rows: 24 }, 2)).toEqual({ columns: 98, rows: 18 })
+  })
+
+  test('an expanded picture keeps at least one row', () => {
+    expect(expandedRoomOf({ columns: 100, rows: 3 })).toEqual({ columns: 95, rows: 1 })
   })
 })

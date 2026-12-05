@@ -97,6 +97,8 @@ inside another code block, stays as text.
 ## Use
 
 - **Click a picture's caption** to hide it; click it again to show it.
+- **Click `⤢ expand`** beside a caption to grow the picture or diagram to the
+  chat window, past _Picture height_; click `⤡ shrink` to fit it back.
 - **Click `▸ mermaid source`** under a diagram to show its source; click it
   again to hide the source.
 - **`/images off`** stops every picture for the session, **`/images on`**

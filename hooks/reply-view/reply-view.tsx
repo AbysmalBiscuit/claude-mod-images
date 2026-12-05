@@ -6,15 +6,18 @@ import { REPLY_INDENT_COLUMNS } from '../limits'
 
 /**
  * One mermaid diagram of a reply: its id, its source, what it drew to
- * (undefined while mmdc runs), whether its source shows under it, and what
- * pressing its caption does.
+ * (undefined while mmdc runs), whether its source shows under it, whether
+ * the person expanded it, and what pressing its caption and its expand
+ * control does.
  */
 export type Diagram = {
   id: string
   source: string
   drawable: Drawable | undefined
   isSourceShown: boolean
+  isExpanded: boolean
   onToggle: () => void
+  onExpand: () => void
 }
 
 /**
@@ -24,7 +27,12 @@ export type Part = { kind: 'markdown'; text: string } | { kind: 'mermaid'; diagr
 
 type Ui = Pick<Elements['terminal'], 'Box' | 'Button' | 'Text' | 'Image' | 'Code' | 'Markdown'>
 
-const diagramView = (ui: Ui, { id, source, drawable, isSourceShown, onToggle }: Diagram, room: Cells) => {
+const diagramView = (
+  ui: Ui,
+  { id, source, drawable, isSourceShown, isExpanded, onToggle, onExpand }: Diagram,
+  room: Cells,
+  expandedRoom: Cells,
+) => {
   const { Box, Button, Text, Image, Code } = ui
   const code = <Code source={source} language="mermaid" />
 
@@ -38,11 +46,17 @@ const diagramView = (ui: Ui, { id, source, drawable, isSourceShown, onToggle }: 
   }
 
   const caption = `mermaid diagram · ${drawable.width}×${drawable.height}`
+  const cells = isExpanded
+    ? cellsOf(drawable.width, drawable.height, expandedRoom, { fill: true })
+    : cellsOf(drawable.width, drawable.height, room)
 
   return (
     <Box flexDirection="column">
-      <Image source={drawable.source} {...cellsOf(drawable.width, drawable.height, room)} alt={caption} />
-      <Button key={id} plain dimColor label={`${isSourceShown ? '▾' : '▸'} mermaid source`} onPress={onToggle} />
+      <Image source={drawable.source} {...cells} alt={caption} />
+      <Box flexDirection="row" columnGap={2}>
+        <Button key={id} plain dimColor label={`${isSourceShown ? '▾' : '▸'} mermaid source`} onPress={onToggle} />
+        <Button key={`${id}:expand`} plain dimColor label={isExpanded ? '⤡ shrink' : '⤢ expand'} onPress={onExpand} />
+      </Box>
       {isSourceShown ? code : null}
     </Box>
   )
@@ -56,9 +70,16 @@ const diagramView = (ui: Ui, { id, source, drawable, isSourceShown, onToggle }: 
  * @param head the engine's drawing of the reply's first piece
  * @param parts the pieces after it, in order
  * @param room the most cells each diagram may take (`roomOf`)
+ * @param expandedRoom the most cells an expanded diagram may take (`expandedRoomOf`)
  * @returns the drawing that stands for the reply
  */
-export const replyView = (ui: Ui, head: RenderElement, parts: ReadonlyArray<Part>, room: Cells): RenderElement => {
+export const replyView = (
+  ui: Ui,
+  head: RenderElement,
+  parts: ReadonlyArray<Part>,
+  room: Cells,
+  expandedRoom: Cells,
+): RenderElement => {
   const { Box, Markdown } = ui
 
   return (
@@ -66,7 +87,7 @@ export const replyView = (ui: Ui, head: RenderElement, parts: ReadonlyArray<Part
       {head}
       {parts.map((part) => (
         <Box paddingLeft={REPLY_INDENT_COLUMNS} marginTop={1}>
-          {part.kind === 'markdown' ? <Markdown text={part.text} /> : diagramView(ui, part.diagram, room)}
+          {part.kind === 'markdown' ? <Markdown text={part.text} /> : diagramView(ui, part.diagram, room, expandedRoom)}
         </Box>
       ))}
     </Box>
