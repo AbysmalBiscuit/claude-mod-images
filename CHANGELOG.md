@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/AbysmalBiscuit/claude-mod-images/compare/v0.1.2...v0.1.3) (2026-12-05)
+
+
+### Features
+
+* expand pictures and diagrams to the chat window ([#9](https://github.com/AbysmalBiscuit/claude-mod-images/issues/9)) ([c8e2f94](https://github.com/AbysmalBiscuit/claude-mod-images/commit/c8e2f9425744f4b8d4be9e73d431ea46bf045470))
+
 ## [0.1.2](https://github.com/AbysmalBiscuit/claude-mod-images/compare/v0.1.1...v0.1.2) (2026-12-04)
 
 
