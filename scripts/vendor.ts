@@ -13,6 +13,11 @@ const DECODERS = [
     out: 'omggif.js',
   },
   {
+    entry: 'scripts/webp-decode.ts',
+    licenses: ['scripts/licenses/ts-webp.txt', 'node_modules/@nktkas/webp/LICENSE'],
+    out: 'webp.js',
+  },
+  {
     entry: 'scripts/fast-png-decode.ts',
     licenses: ['node_modules/fast-png/LICENSE', 'node_modules/fflate/LICENSE', 'node_modules/iobuffer/LICENSE'],
     out: 'fast-png.js',

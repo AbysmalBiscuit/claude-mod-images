@@ -1,10 +1,12 @@
 import type { ImageSource } from 'claude-code'
 
+import { bmpOf } from '../bmp-of'
 import { fitRgba, type Rgba } from '../fit-rgba'
 import type { Picture } from '../pictures-of'
 import { convertIndexedToRgb, decode as decodePng, type DecodedPng } from '../vendor/fast-png.js'
 import decodeJpeg from '../vendor/jpeg-js.js'
 import omggif from '../vendor/omggif.js'
+import { decodeLossless, decodeLossy } from '../vendor/webp.js'
 
 /**
  * A picture ready for an Image, its size in pixels; or why it cannot be.
@@ -73,9 +75,30 @@ const rgbaOfGif = (bytes: Uint8Array): Rgba => {
   return { data, width: reader.width, height: reader.height }
 }
 
+// A WebP's chunks follow its 12-byte RIFF header, each a fourCC, a
+// little-endian size and the data, padded to an even length.
+const hasLosslessChunk = (bytes: Uint8Array) => {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+
+  for (
+    let at = 12;
+    at + 8 <= bytes.length;
+    at += 8 + view.getUint32(at + 4, true) + (view.getUint32(at + 4, true) & 1)
+  ) {
+    if (String.fromCharCode(...bytes.subarray(at, at + 4)) === 'VP8L') {
+      return true
+    }
+  }
+
+  return false
+}
+
+const rgbaOfWebp = (bytes: Uint8Array): Rgba => (hasLosslessChunk(bytes) ? decodeLossless(bytes) : decodeLossy(bytes))
+
 /**
  * The picture as an Image source within `maxBytes`: a PNG as it is where it
- * fits, else decoded and shrunk, as a JPEG is and a GIF's first frame.
+ * fits, else decoded and shrunk, as a JPEG, a WebP, a BMP and a GIF's first
+ * frame are.
  *
  * @param picture a Read call's picture
  * @param maxBytes the most source bytes it may take: its share of the tree's
@@ -92,6 +115,10 @@ export const drawableOf = (picture: Picture, maxBytes: number): Drawable => {
         return rgbaOf(decodeJpeg(bytes, { useTArray: true, formatAsRGBA: true }), maxBytes)
       case 'image/gif':
         return rgbaOf(rgbaOfGif(bytes), maxBytes)
+      case 'image/webp':
+        return rgbaOf(rgbaOfWebp(bytes), maxBytes)
+      case 'image/bmp':
+        return rgbaOf(bmpOf(bytes), maxBytes)
       default:
         return { reason: `no decoder for ${picture.mediaType} here` }
     }

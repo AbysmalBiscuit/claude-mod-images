@@ -1,7 +1,7 @@
 import { describe, type Engine, expect, test, tier } from 'claude-code/testing'
 
 import { MAX_SOURCE_BYTES } from '../hooks/limits'
-import { engineRow, MEDIUM_JPEG, readRow, TINY_GIF, TINY_JPEG, TINY_PNG, VIEWPORT } from './fixtures'
+import { engineRow, MEDIUM_JPEG, readRow, TINY_GIF, TINY_JPEG, TINY_PNG, VIEWPORT, WEBPS } from './fixtures'
 
 tier('user')
 
@@ -56,13 +56,22 @@ describe('register', () => {
     expect(Uint8Array.fromBase64(source.rgba).length).toBe(16 * 12 * 4)
   })
 
-  test('a WebP says why it is not drawn', async ($, on) => {
+  test('a Read of a WebP draws its decoded pixels', async ($, on) => {
     engineRow(on)
-    const ui = await mountRow($, readRow('webp', 'image/webp', TINY_PNG, '/work/a.webp'))
+    const ui = await mountRow($, readRow('webp', 'image/webp', WEBPS.LOSSLESS, '/work/a.webp'))
+    const image = await ui.find({ type: 'Image' })
+
+    expect(image?.props.alt).toBe('a.webp · 2×2')
+    expect(Uint8Array.fromBase64((image?.props.source as { rgba: string }).rgba).length).toBe(2 * 2 * 4)
+  })
+
+  test('a type without a decoder says why it is not drawn', async ($, on) => {
+    engineRow(on)
+    const ui = await mountRow($, readRow('tiff', 'image/tiff', TINY_PNG, '/work/a.tiff'))
 
     expect(await ui.find({ type: 'Image' })).toBeUndefined()
-    expect((await ui.find({ type: 'Text', text: /a\.webp not drawn/ }))?.text).toBe(
-      'a.webp not drawn: no decoder for image/webp here',
+    expect((await ui.find({ type: 'Text', text: /a\.tiff not drawn/ }))?.text).toBe(
+      'a.tiff not drawn: no decoder for image/tiff here',
     )
   })
 
@@ -265,6 +274,32 @@ describe('register', () => {
     ])
   })
 
+  test('a WebP pasted into a prompt draws under it', async ($, on) => {
+    engineRow(on)
+    on('session.messages', () => ({
+      value: [
+        {
+          role: 'user' as const,
+          content: [
+            { type: 'text', text: '[Image #1] this one' },
+            { type: 'image', source: { type: 'base64', media_type: 'image/webp', data: WEBPS.LOSSY } },
+          ],
+        },
+      ],
+    }))
+
+    const ui = await $.ui.mount({
+      plugin: 'images',
+      surface: 'terminal',
+      component: 'UserMessage',
+      requestId: 'message-webp',
+      props: { text: '[Image #1] this one', origin: { kind: 'composer' }, isExpanded: false },
+      viewport: VIEWPORT,
+    })
+
+    expect((await ui.find({ type: 'Image' }))?.props.alt).toBe('Image #1 · 16×12')
+  })
+
   test('a prompt whose message is not stored yet draws its row alone', async ($, on) => {
     engineRow(on)
     on('session.messages', () => ({ value: [] }))
@@ -288,6 +323,7 @@ describe('register', () => {
 
       return { value: { command: e.name } }
     })
+    on('tool.register', ($, e) => ({ value: { tool: `mcp__images__${e.name}` } }))
 
     await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 

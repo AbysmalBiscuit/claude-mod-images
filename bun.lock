@@ -6,6 +6,8 @@
       "name": "claude-mod-images",
       "devDependencies": {
         "@anthropic-ai/claude-code": "2.1.337",
+        "@nktkas/webp": "1.0.0",
+        "@stacksjs/ts-webp": "0.1.7",
         "fast-png": "8.0.0",
         "jpeg-js": "0.4.4",
         "omggif": "1.0.10",
@@ -30,6 +32,10 @@
     "@anthropic-ai/claude-code-win32-arm64": ["@anthropic-ai/claude-code-win32-arm64@2.1.337", "", { "os": "win32", "cpu": "arm64" }, "sha512-oTUESPT8saSqeMsGMliX4dDnBUggLg9KarvuxKoq9z744mx+6XaV6WUE+1fwJDtHEObRi3LyvCiFjkQqGQZ2YA=="],
 
     "@anthropic-ai/claude-code-win32-x64": ["@anthropic-ai/claude-code-win32-x64@2.1.337", "", { "os": "win32", "cpu": "x64" }, "sha512-UL6I9L06tdtIB0hULFTJjqzE0JMtvi03sNb0KVKTiqO/UrRKVsDlUEjSDZQ1Y5k9459i74V2GpXo9VtMZEAoaw=="],
+
+    "@nktkas/webp": ["@nktkas/webp@1.0.0", "", {}, "sha512-EfHAkc/JTA6F5ingqrz6OVbhSAs5BUzUiEo+QvlFsZsZ7wdUEUliLPtiWGiNzCEpjkYOPU3VllicchSnrkDHuw=="],
+
+    "@stacksjs/ts-webp": ["@stacksjs/ts-webp@0.1.7", "", {}, "sha512-MKIO37g9Y1kIOCeAkrctT2yM5wFwKCL6IY+K7QeLifIq504S1n2bK20OR/AsUecQwmSuK4eXECXhcb7as8m5LA=="],
 
     "fast-png": ["fast-png@8.0.0", "", { "dependencies": { "fflate": "^0.8.2", "iobuffer": "^6.0.1" } }, "sha512-gCysNasJ8KEMgfdYIKd/wTDo6ENK1PWT0RJO7O+0pgmuHPw2O6tA1WvdxFRJoLf9V8yFYpG0FA1YgI8X97OhJA=="],
 
