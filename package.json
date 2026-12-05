@@ -12,6 +12,8 @@
   },
   "devDependencies": {
     "@anthropic-ai/claude-code": "2.1.337",
+    "@nktkas/webp": "1.0.0",
+    "@stacksjs/ts-webp": "0.1.7",
     "fast-png": "8.0.0",
     "jpeg-js": "0.4.4",
     "omggif": "1.0.10"
