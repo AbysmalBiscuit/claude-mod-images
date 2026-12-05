@@ -21,6 +21,12 @@ export const MAX_IMAGE_CELLS = 255
 export const INDENT_COLUMNS = 5
 
 /**
+ * The terminal rows an expanded picture leaves to the prompt, the footer and
+ * its own caption, so it fits the chat window.
+ */
+export const EXPANDED_RESERVED_ROWS = 6
+
+/**
  * The cells a reply's text sits in from the transcript's left edge, past its
  * bullet.
  */

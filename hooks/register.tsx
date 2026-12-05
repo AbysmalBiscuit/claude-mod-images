@@ -18,9 +18,10 @@ import { PASTED_IMAGE_MARKER, pastedPicturesOf } from './pasted-pictures-of'
 import { type Picture, picturesOf } from './pictures-of'
 import { picturesView, type Shown } from './pictures-view'
 import { type Part, replyView } from './reply-view'
-import { roomOf } from './room-of'
+import { expandedRoomOf, roomOf } from './room-of'
 
 const IS_HIDDEN = { plugin: 'images', key: 'isHidden' } as const
+const IS_EXPANDED = { plugin: 'images', key: 'isExpanded' } as const
 const IS_OFF = { plugin: 'images', key: 'isOff' } as const
 const IS_SOURCE_SHOWN = { plugin: 'images', key: 'isSourceShown' } as const
 
@@ -54,7 +55,8 @@ const drawableFor = (drawables: Map<string, Drawable>, picture: Picture, maxByte
   return drawable
 }
 
-// Reading `isHidden` while drawing subscribes the row, so a toggle redraws it.
+// Reading `isHidden` and `isExpanded` while drawing subscribes the row, so a
+// toggle redraws it.
 async function shownOf(
   $: EngineInterface,
   drawables: Map<string, Drawable>,
@@ -68,13 +70,11 @@ async function shownOf(
       drawable: drawableFor(drawables, picture, maxBytes),
       name: picture.name,
       isHidden: (await read($, { ...IS_HIDDEN, id: picture.id })) ?? false,
-      onToggle: () => void toggle($, picture.id),
+      isExpanded: (await read($, { ...IS_EXPANDED, id: picture.id })) ?? false,
+      onToggle: () => void update($, { ...IS_HIDDEN, id: picture.id }, (isHidden) => !isHidden),
+      onExpand: () => void update($, { ...IS_EXPANDED, id: picture.id }, (isExpanded) => !isExpanded),
     })),
   )
-}
-
-async function toggle($: EngineInterface, id: string) {
-  await update($, { ...IS_HIDDEN, id }, (isHidden) => !isHidden)
 }
 
 // A prompt row's pictures, found once per row: the conversation is read
@@ -119,7 +119,7 @@ async function withPictures(
   return (
     <Box flexDirection="column">
       {drawn}
-      {picturesView({ Box, Button, Text, Image }, shown, roomOf(e.viewport, held.maxRows))}
+      {picturesView({ Box, Button, Text, Image }, shown, roomOf(e.viewport, held.maxRows), expandedRoomOf(e.viewport))}
     </Box>
   )
 }
@@ -198,13 +198,21 @@ async function withDiagrams(
           source: segment.source,
           drawable,
           isSourceShown: (await read($, { ...IS_SOURCE_SHOWN, id })) ?? false,
+          isExpanded: (await read($, { ...IS_EXPANDED, id })) ?? false,
           onToggle: () => void update($, { ...IS_SOURCE_SHOWN, id }, (isShown) => !isShown),
+          onExpand: () => void update($, { ...IS_EXPANDED, id }, (isExpanded) => !isExpanded),
         },
       }
     }),
   )
 
-  return replyView($.ui.resolve(e), head, parts, roomOf(e.viewport, held.maxRows, REPLY_INDENT_COLUMNS))
+  return replyView(
+    $.ui.resolve(e),
+    head,
+    parts,
+    roomOf(e.viewport, held.maxRows, REPLY_INDENT_COLUMNS),
+    expandedRoomOf(e.viewport, REPLY_INDENT_COLUMNS),
+  )
 }
 
 /**

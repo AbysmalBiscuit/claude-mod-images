@@ -147,6 +147,32 @@ describe('register', () => {
     expect((await ui.find({ type: 'Button' }))?.text).toBe('▾ shot.png · 16×12')
   })
 
+  test('pressing expand grows the picture to the chat window, and shrink fits it back', async ($, on) => {
+    engineRow(on)
+    const ui = await mountRow($, readRow('shot', 'image/png', TINY_PNG, '/work/shot.png'))
+
+    await ui.press({ key: 'shot#0:expand' })
+
+    expect((await ui.find({ type: 'Image' }))?.props).toMatchObject({ columns: 91, rows: 34 })
+    expect((await ui.find({ type: 'Button', key: 'shot#0:expand' }))?.text).toBe('⤡ shrink')
+
+    await ui.press({ key: 'shot#0:expand' })
+
+    expect((await ui.find({ type: 'Image' }))?.props).toMatchObject({ columns: 2, rows: 1 })
+    expect((await ui.find({ type: 'Button', key: 'shot#0:expand' }))?.text).toBe('⤢ expand')
+  })
+
+  test('a hidden picture offers no expand', async ($, on) => {
+    engineRow(on)
+    const ui = await mountRow($, readRow('shot', 'image/png', TINY_PNG, '/work/shot.png'))
+
+    expect(await ui.find({ type: 'Button', key: 'shot#0:expand' })).toBeDefined()
+
+    await ui.press({ key: 'shot#0' })
+
+    expect(await ui.find({ type: 'Button', key: 'shot#0:expand' })).toBeUndefined()
+  })
+
   test("a picture hidden under a group's line stays hidden on its call's row", async ($, on) => {
     engineRow(on)
     const row = readRow('both', 'image/png', TINY_PNG)
