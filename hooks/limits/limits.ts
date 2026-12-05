@@ -5,6 +5,11 @@
 export const MAX_SOURCE_BYTES = 2 * 1024 * 1024
 
 /**
+ * The most bytes `$.fs.read` reads from one file.
+ */
+export const MAX_READ_BYTES = 4 * 1024 * 1024
+
+/**
  * The widest or tallest `{ rgba }` source, in pixels (ImageSource's 2048).
  */
 export const MAX_RGBA_SIDE = 2048

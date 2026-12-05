@@ -10,15 +10,22 @@ import {
 
 import { drawableOf, type Drawable } from './drawable-of'
 import { IMAGES_COMMAND, isOffAfter } from './images-command'
-import { MAX_ELEMENT_CHARACTERS, MAX_HELD_PICTURES, MAX_SOURCE_BYTES, REPLY_INDENT_COLUMNS } from './limits'
+import {
+  MAX_ELEMENT_CHARACTERS,
+  MAX_HELD_PICTURES,
+  MAX_READ_BYTES,
+  MAX_SOURCE_BYTES,
+  REPLY_INDENT_COLUMNS,
+} from './limits'
 import { type MermaidPng, mermaidPng } from './mermaid-png'
 import { type Segment, segmentsOf } from './mermaid-segments'
 import { maxRowsOf } from './max-rows-of'
 import { PASTED_IMAGE_MARKER, pastedPicturesOf } from './pasted-pictures-of'
-import { type Picture, picturesOf } from './pictures-of'
+import { isRecord, type Picture, picturesOf } from './pictures-of'
 import { picturesView, type Shown } from './pictures-view'
 import { type Part, replyView } from './reply-view'
 import { expandedRoomOf, roomOf } from './room-of'
+import { mediaTypeOf, SHOW_IMAGE, SHOW_IMAGE_TOOL, shownText } from './show-image'
 
 const IS_HIDDEN = { plugin: 'images', key: 'isHidden' } as const
 const IS_EXPANDED = { plugin: 'images', key: 'isExpanded' } as const
@@ -32,13 +39,82 @@ type Rendering = { png?: MermaidPng }
 
 /**
  * What every drawing of pictures shares for the module's life: the decoded
- * pictures, each prompt's pasted ones, and the `maxRows` option.
+ * pictures, each prompt's pasted ones, each show_image call's file, and the
+ * `maxRows` option.
  */
 type Held = {
   drawables: Map<string, Drawable>
   pasted: Map<string, Picture[]>
+  files: Map<string, Picture | null>
   renderings: Map<string, Rendering>
   maxRows: number
+}
+
+const holdFile = (files: Map<string, Picture | null>, id: string, picture: Picture | null) => {
+  files.set(id, picture)
+
+  if (files.size > MAX_HELD_PICTURES) {
+    files.delete(files.keys().next().value!)
+  }
+
+  return picture
+}
+
+// The image file at `path` as the picture of call `id`, or the text that
+// says why it is none: missing, not a file, over the read limit, unreadable,
+// or not a type the mod decodes.
+async function imageFileOf($: EngineInterface, path: string, id: string): Promise<Picture | { text: string }> {
+  const name = path.slice(path.lastIndexOf('/') + 1)
+
+  try {
+    if (!(await $.fs.exists(path))) {
+      return { text: shownText.missing(path) }
+    }
+
+    const { kind, size } = await $.fs.stat(path)
+
+    if (kind !== 'file') {
+      return { text: shownText.notFile(path) }
+    }
+
+    if (size > MAX_READ_BYTES) {
+      return { text: shownText.tooLarge(name, size) }
+    }
+
+    const { base64 } = await $.fs.read(path, { as: 'bytes' })
+    const mediaType = mediaTypeOf(Uint8Array.fromBase64(base64.slice(0, 16)))
+
+    return mediaType ? { id: `${id}#0`, base64, mediaType, name } : { text: shownText.notImage(name) }
+  } catch (error) {
+    return { text: shownText.unreadable(name, error) }
+  }
+}
+
+// A finished call's pictures; a show_image call's file is read once per call.
+async function callPicturesOf(
+  $: EngineInterface,
+  files: Map<string, Picture | null>,
+  call: Parameters<typeof picturesOf>[0],
+): Promise<Picture[]> {
+  const { tool_use_id, tool, input, output } = call
+
+  if (tool !== SHOW_IMAGE) {
+    return picturesOf(call)
+  }
+
+  if (tool_use_id === undefined || output === undefined || !isRecord(input) || typeof input.path !== 'string') {
+    return []
+  }
+
+  if (!files.has(tool_use_id)) {
+    const found = await imageFileOf($, input.path, tool_use_id)
+
+    holdFile(files, tool_use_id, 'text' in found ? null : found)
+  }
+
+  const picture = files.get(tool_use_id)
+
+  return picture ? [picture] : []
 }
 
 const drawableFor = (drawables: Map<string, Drawable>, picture: Picture, maxBytes: number) => {
@@ -216,14 +292,9 @@ async function withDiagrams(
 }
 
 /**
- * Registers the pictures on the terminal: under a Read or MCP row that
- * returned images, under a collapsed group's line for each such call, and
- * under a prompt for each image pasted into it, and a reply's mermaid fences
- * as diagrams. Pressing a caption toggles a picture or a diagram's source, and
- * `/images` stops and starts them all for the session.
- *
- * An expanded group draws its calls as `ToolUse` rows, so each picture draws
- * once whichever way its call is shown.
+ * Registers the pictures on the terminal: under a Read, MCP or show_image row
+ * and a collapsed group's line, under a prompt for its pasted images, and a
+ * reply's mermaid fences as diagrams; also the show_image tool and `/images`.
  *
  * @param on the engine's registrar
  * @param options `maxRows`, the tallest a picture draws, caption included
@@ -234,14 +305,34 @@ export function register(on: On, options: PluginOptions) {
   const held: Held = {
     drawables: new Map(),
     pasted: new Map(),
+    files: new Map(),
     renderings: new Map(),
     maxRows: maxRowsOf(options.maxRows),
   }
 
   on('session.start', async ($, e, next) => {
     await $.command.register(IMAGES_COMMAND)
+    await $.tool.register(SHOW_IMAGE_TOOL)
 
     return next(e)
+  })
+
+  on('tool.call', { tool: 'mcp__images__show_image' }, async ($, e) => {
+    const path = typeof e.path === 'string' ? e.path : ''
+    const found = await imageFileOf($, path, e.tool_use_id)
+    const text =
+      'text' in found
+        ? found.text
+        : shownText.drawn(
+            found.name,
+            found.mediaType,
+            drawableFor(held.drawables, found, MAX_SOURCE_BYTES),
+            (await read($, IS_OFF)) ?? false,
+          )
+
+    holdFile(held.files, e.tool_use_id, 'text' in found ? null : found)
+
+    return { result: [{ type: 'text' as const, text }] }
   })
 
   on('command.run', { command: 'images' }, async ($, e) => {
@@ -257,11 +348,17 @@ export function register(on: On, options: PluginOptions) {
   })
 
   on('ui.render', { component: 'ToolUse', surface: 'terminal' }, async ($, e, next) =>
-    withPictures($, e, await next(e), picturesOf(e.props), held),
+    withPictures($, e, await next(e), await callPicturesOf($, held.files, e.props), held),
   )
 
   on('ui.render', { component: 'ToolGroup', surface: 'terminal', props: { isExpanded: false } }, async ($, e, next) =>
-    withPictures($, e, await next(e), e.props.calls.flatMap(picturesOf), held),
+    withPictures(
+      $,
+      e,
+      await next(e),
+      (await Promise.all(e.props.calls.map((call) => callPicturesOf($, held.files, call)))).flat(),
+      held,
+    ),
   )
 
   on('ui.render', { component: 'AssistantMessage', surface: 'terminal' }, ($, e, next) =>
