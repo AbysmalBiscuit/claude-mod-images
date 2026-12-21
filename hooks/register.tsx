@@ -20,7 +20,6 @@ import {
 import { type MermaidPng, mermaidPng } from './mermaid-png'
 import { type Segment, segmentsOf } from './mermaid-segments'
 import { maxRowsOf } from './max-rows-of'
-import { PASTED_IMAGE_MARKER, pastedPicturesOf } from './pasted-pictures-of'
 import { isRecord, type Picture, picturesOf } from './pictures-of'
 import { picturesView, type Shown } from './pictures-view'
 import { type Part, replyView } from './reply-view'
@@ -39,12 +38,11 @@ type Rendering = { png?: MermaidPng }
 
 /**
  * What every drawing of pictures shares for the module's life: the decoded
- * pictures, each prompt's pasted ones, each show_image call's file, and the
+ * pictures, each show_image call's file, the mermaid renderings, and the
  * `maxRows` option.
  */
 type Held = {
   drawables: Map<string, Drawable>
-  pasted: Map<string, Picture[]>
   files: Map<string, Picture | null>
   renderings: Map<string, Rendering>
   maxRows: number
@@ -153,34 +151,11 @@ async function shownOf(
   )
 }
 
-// A prompt row's pictures, found once per row: the conversation is read
-// again only while no message holds the row's text yet.
-async function pastedOf(
-  $: EngineInterface,
-  pasted: Map<string, Picture[]>,
-  requestId: string,
-  text: string,
-): Promise<Picture[]> {
-  const known = pasted.get(requestId)
-
-  if (known) {
-    return known
-  }
-
-  const found = pastedPicturesOf(await $.session.messages({ as: 'api' }), text, requestId)
-
-  if (found) {
-    pasted.set(requestId, found)
-  }
-
-  return found ?? []
-}
-
 // The row as the engine drew it, with its pictures under it; the row alone
 // while there are none or `/images off` holds (read here, so it redraws).
 async function withPictures(
   $: EngineInterface,
-  e: RenderInput<'ToolUse' | 'ToolGroup' | 'UserMessage', 'terminal'>,
+  e: RenderInput<'ToolUse' | 'ToolGroup', 'terminal'>,
   drawn: RenderElement,
   pictures: ReadonlyArray<Picture>,
   held: Held,
@@ -293,8 +268,8 @@ async function withDiagrams(
 
 /**
  * Registers the pictures on the terminal: under a Read, MCP or show_image row
- * and a collapsed group's line, under a prompt for its pasted images, and a
- * reply's mermaid fences as diagrams; also the show_image tool and `/images`.
+ * and a collapsed group's line, and a reply's mermaid fences as diagrams; also
+ * the show_image tool and `/images`. Claude Code draws pasted images itself.
  *
  * @param on the engine's registrar
  * @param options `maxRows`, the tallest a picture draws, caption included
@@ -304,7 +279,6 @@ export function register(on: On, options: PluginOptions) {
   // share, the tree's source bytes split evenly across its pictures.
   const held: Held = {
     drawables: new Map(),
-    pasted: new Map(),
     files: new Map(),
     renderings: new Map(),
     maxRows: maxRowsOf(options.maxRows),
@@ -363,19 +337,5 @@ export function register(on: On, options: PluginOptions) {
 
   on('ui.render', { component: 'AssistantMessage', surface: 'terminal' }, ($, e, next) =>
     withDiagrams($, e, next, held),
-  )
-
-  on(
-    'ui.render',
-    { component: 'UserMessage', surface: 'terminal', props: { origin: { kind: 'composer' } } },
-    async ($, e, next) => {
-      const drawn = await next(e)
-
-      if (!e.props.text.includes(PASTED_IMAGE_MARKER)) {
-        return drawn
-      }
-
-      return withPictures($, e, drawn, await pastedOf($, held.pasted, e.requestId, e.props.text), held)
-    },
   )
 }

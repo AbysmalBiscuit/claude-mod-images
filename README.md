@@ -8,7 +8,6 @@ A Claude Mod that draws pictures right in the terminal transcript:
   image file for you without reading it itself. See [show_image](#show_image).
 - **MCP tools.** Image blocks in an MCP tool's result (browser screenshots,
   charts) show under its row.
-- **Pastes.** Images you paste or drag into a prompt show under that prompt.
 - **Mermaid.** A `mermaid` code block in Claude's reply draws as its
   diagram. Click `▸ mermaid source` under the diagram to show the source for
   copying; click it again to hide the source.
@@ -146,7 +145,7 @@ changed since shows as it is now, and a file that is gone draws nothing.
 | any other type                             | a dim line: `a.tiff not drawn: no decoder for image/tiff here`             |
 | 1, 2 or 4-bit grayscale PNG over its share | a dim line saying so                                                       |
 
-WebP arrives from every source: a paste, `Read`, an MCP tool. BMP is the one
+WebP arrives from every source: `Read`, an MCP tool, `show_image`. BMP is the one
 format beyond it worth a decoder: Windows tools (Paint, older screenshot
 tools) save it, and `show_image` is the only way to show one, since the
 Messages API takes PNG, JPEG, GIF and WebP alone. Its decoder is short enough
@@ -158,11 +157,9 @@ PNG arrives as JPEG. The mod draws what the model saw, not the file on disk.
 
 Known limits:
 
-- **Pasted images are found by the prompt's text.** A prompt row carries only
-  its text (`[Image #1] what is this?`). The mod finds the latest message in
-  the conversation with that exact text and draws its images. Two prompts
-  with identical text both show the later one's images. After a compaction
-  drops a paste from the conversation, its prompt draws no picture.
+- **Pasted images** are not drawn by the mod. Claude Code draws them as
+  thumbnails in fullscreen rendering (`CLAUDE_CODE_IMAGE_THUMBNAILS`, from
+  2.1.346).
 - **MCP images by URL** (`source.type: 'url'`) are not fetched. Only base64
   image blocks draw.
 

@@ -15,8 +15,7 @@ export const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /**
  * The picture a Messages API image block holds (`{ type: 'image', source:
- * { type: 'base64', media_type, data } }`), as MCP results and pasted
- * images carry them.
+ * { type: 'base64', media_type, data } }`), as MCP results carry them.
  *
  * @param block any content block
  * @param id the picture's id
