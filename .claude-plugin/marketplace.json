@@ -9,7 +9,7 @@
       "name": "images",
       "source": "./",
       "description": "Draws pictures in the terminal transcript over the kitty graphics protocol: Read results, MCP tool images, show_image files, and mermaid diagrams; a click hides one.",
-      "version": "0.1.3"
+      "version": "0.1.4"
     }
   ]
 }
