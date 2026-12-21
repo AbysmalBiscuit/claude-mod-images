@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/AbysmalBiscuit/claude-mod-images/compare/v0.1.3...v0.1.4) (2026-12-21)
+
+
+### Features
+
+* leave pasted images to Claude Code ([#13](https://github.com/AbysmalBiscuit/claude-mod-images/issues/13)) ([a4e0c6b](https://github.com/AbysmalBiscuit/claude-mod-images/commit/a4e0c6b673986385a0728d9b2febb8166bd5248d))
+
 ## [0.1.3](https://github.com/AbysmalBiscuit/claude-mod-images/compare/v0.1.2...v0.1.3) (2026-12-05)
 
 
